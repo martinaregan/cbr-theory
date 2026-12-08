@@ -172,6 +172,7 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 
 <section class="view" id="v-progress">
   <div class="card"><h2>Your progress</h2><div id="prog"></div></div>
+  <div class="card"><h2>Save to GitHub</h2><p id="syncMsg" style="font-weight:600;color:var(--mut);margin-top:0"></p><div id="ghBox"></div></div>
 </section>
 
 </div></main>
@@ -561,7 +562,28 @@ TOPICS.clip='Animated clips';
 /* ---------- storage ---------- */
 let ST={};try{ST=JSON.parse(localStorage.getItem('cbrB')||'{}')}catch(e){ST={}}
 if(!ST.q)ST.q={};if(!ST.mocks)ST.mocks=[];
-const save=()=>{try{localStorage.setItem('cbrB',JSON.stringify(ST))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem('cbrB',JSON.stringify(ST))}catch(e){}};
+const save=()=>{saveLocal();queueSync()};
+/* ---------- GitHub sync: cbr-theory.json in the private life-hub-data repo, same access key as the Life hub ---------- */
+const FILE='cbr-theory.json';
+let GH=null,syncT=null,chain=Promise.resolve();try{GH=JSON.parse(localStorage.getItem('lh-gh')||'null')}catch(e){}
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+const ghH=()=>({Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'});
+async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${FILE}?t=${Date.now()}`,{headers:ghH(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw r.status;const j=await r.json();return{sha:j.sha,data:JSON.parse(b64d(j.content))}}
+async function ghPut(data,sha,msg){const body={message:msg,content:b64e(JSON.stringify(data,null,1))};if(sha)body.sha=sha;const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${FILE}`,{method:'PUT',headers:ghH(),body:JSON.stringify(body)});if(!r.ok)throw r.status}
+function clean(d){const o={q:{},mocks:[]};if(d&&d.q&&typeof d.q==='object')for(const[k,v]of Object.entries(d.q)){if(k==='__proto__'||k.length>60||!v||typeof v!=='object')continue;const s=Math.max(0,v.s|0);o.q[k]={s,w:Math.max(0,Math.min(s,v.w|0))}}if(d&&Array.isArray(d.mocks))for(const m of d.mocks){if(m&&typeof m.d==='string'&&m.d.length<20&&Number.isInteger(m.s)&&m.s>=0&&m.s<=50)o.mocks.push({d:m.d,s:m.s,t:+m.t||0,id:typeof m.id==='string'?m.id.slice(0,20):m.d+'|'+m.s})}return o}
+function mergeST(a,b){a=clean(a);b=clean(b);const o={q:{},mocks:[]};for(const src of[a,b])for(const[k,v]of Object.entries(src.q)){const x=o.q[k]||(o.q[k]={s:0,w:0});x.s=Math.max(x.s,v.s);x.w=Math.max(x.w,v.w)}const seen=new Set();for(const m of[...a.mocks,...b.mocks]){if(seen.has(m.id))continue;seen.add(m.id);o.mocks.push(m)}o.mocks.sort((x,y)=>x.t-y.t);return o}
+function syncStatus(t){const el=document.getElementById('syncMsg');if(el)el.textContent=t}
+function queueSync(){if(!GH)return;clearTimeout(syncT);syncT=setTimeout(()=>pushSync(),15000)}
+function pushSync(replace){if(!GH)return;clearTimeout(syncT);syncT=null;syncStatus('Saving to GitHub…');
+ chain=chain.then(async()=>{for(let i=0;i<3;i++){try{const cur=await ghGet();const m=replace?{q:{},mocks:[]}:mergeST(cur?cur.data:{},ST);await ghPut({v:1,q:m.q,mocks:m.mocks,updated:new Date().toISOString()},cur&&cur.sha,replace?'Reset theory progress':'Theory progress');if(!replace){ST=mergeST(ST,m);saveLocal()}syncStatus('Saved to GitHub');return}catch(e){if(e===409||e===422)continue;syncStatus(e===401||e===403?'Your access key isn\'t working. Progress is saved on this device only.':navigator.onLine===false?'Offline. Saved on this device, it will go to GitHub next time.':'Couldn\'t save to GitHub. Saved on this device.');return}}syncStatus('Couldn\'t save to GitHub. Try again later.')}).catch(()=>{})}
+async function pullSync(){if(!GH){syncStatus('Not connected, saved on this device only.');return}try{await chain;const cur=await ghGet();if(cur){ST=mergeST(ST,cur.data);saveLocal();if(document.getElementById('v-progress').classList.contains('on'))renderProg()}syncStatus('Synced with GitHub')}catch(e){syncStatus(e===401||e===403||e===404?'That access key or repo didn\'t work. Paste the key again below.':'Couldn\'t reach GitHub, using this device\'s copy.')}}
+function renderGH(){const box=document.getElementById('ghBox');if(!box)return;
+ if(!location.hostname.endsWith('github.io')){box.innerHTML='<p style="margin:0">Saving to GitHub works in the app at martinaregan.github.io/cbr-theory.</p>';return}
+ if(GH){box.innerHTML=`<p style="margin:0">Connected to <b>${esc(GH.repo)}</b>. Your progress is saved there as ${FILE}, so your phone and laptop stay in sync.</p>`;return}
+ box.innerHTML=`<p style="margin:0 0 10px">Paste the same GitHub access key you use for your Life hub. Progress is saved as ${FILE} in your private life-hub-data repo, so your phone and laptop stay in sync.</p><form id="ghForm" style="display:grid;gap:8px"><input id="ghTok" type="password" autocomplete="off" placeholder="Access key" style="font:inherit;font-size:16px;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><input id="ghRepo" value="martinaregan/life-hub-data" style="font:inherit;font-size:16px;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn">Connect</button></form>`;
+ document.getElementById('ghForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('ghTok').value.trim(),r=document.getElementById('ghRepo').value.trim();if(!t||!/^[\w.-]+\/[\w.-]+$/.test(r))return;GH={token:t,repo:r};syncStatus('Checking…');ghGet().then(()=>{try{localStorage.setItem('lh-gh',JSON.stringify(GH))}catch(e){}renderGH();pullSync().then(()=>pushSync())}).catch(err=>{GH=null;syncStatus(err===401||err===403||err===404?'That key or repo didn\'t work. Check it and try again.':'Couldn\'t reach GitHub. Try again when you are online.')})}}
 function rec(id,ok){const r=ST.q[id]||(ST.q[id]={s:0,w:0});r.s++;if(!ok)r.w++;save()}
 
 /* ---------- helpers ---------- */
@@ -694,7 +716,7 @@ function renderM(){const it=M.items[M.i];let h=`<div class="qhead"><span>Questio
  $('mEnd').onclick=confirmEnd}
 function confirmEnd(){const open=M.items.filter(x=>x.ans===null).length,fl=M.items.filter(x=>x.flag).length;$('mConfirm').innerHTML=`<div class="fb no"><b>Hand in now?</b>${open} unanswered, ${fl} flagged.<div class="nav2"><button class="btn ghost" id="cNo">Keep going</button><button class="btn red" id="cYes">Hand in</button></div></div>`;$('cNo').onclick=()=>{$('mConfirm').innerHTML=''};$('cYes').onclick=finishM}
 function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;for(const it of M.items){const ok=it.ans!==null&&isRight(it);if(ok)r++;rec(it.q.id,ok)}
- const used=Math.round((30*60*1000-Math.max(0,M.end-Date.now()))/60000);ST.mocks.push({d:new Date().toLocaleDateString('en-GB'),s:r});save();
+ const used=Math.round((30*60*1000-Math.max(0,M.end-Date.now()))/60000);ST.mocks.push({d:new Date().toLocaleDateString('en-GB'),s:r,t:Date.now(),id:Date.now().toString(36)});saveLocal();pushSync();
  const wrong=M.items.filter(it=>!(it.ans!==null&&isRight(it)));
  let h=`<div class="big ${r>=44?'pass':'fail'}">${r}/50</div><h2 style="margin-top:.4em">${r>=44?'Pass':'Fail'}${r>=44&&r<46?', but only just':''}</h2><p>You needed 44. Time used: about ${used} min.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="mAgain">New mock</button><button class="btn ghost" id="mWeak">Practise weak spots</button></div>`;
  if(wrong.length)h+='<h3 style="margin-top:1.2em">What you got wrong</h3>'+wrong.map(it=>{const q=it.q,your=it.ans===null?'no answer':(q.m?it.ans.map(i=>q.o[i]).join('; '):q.num!=null?it.ans:q.o[it.ans]),cor=q.m?q.m.map(i=>q.o[i]).join('; '):q.num!=null?q.num:q.o[q.a];return`<div class="rev">${q.sign?`<div style="width:56px;height:56px;float:right">${signSVG(q.sign)}</div>`:''}<p><b>${esc(q.q)}</b></p><p style="color:var(--bad)">You: ${esc(your)}</p><p style="color:var(--ok)">Right: ${esc(cor)}</p><p style="color:var(--mut);font-size:15px">${esc(q.e)}</p></div>`}).join('');
@@ -705,7 +727,8 @@ function renderProg(){const rows=Object.entries(TOPICS).filter(([k])=>!['all','w
  const mk=ST.mocks.slice(-10).reverse().map(m=>`<tr><td>${esc(m.d)}</td><td style="text-align:right;font-weight:800;color:${m.s>=44?'var(--ok)':'var(--bad)'}">${m.s}/50</td></tr>`).join('');
  const weak=Object.keys(MIX).filter(k=>{let s=0,w=0;for(const q of Q.filter(q=>q.t===k)){const r=ST.q[q.id];if(r){s+=r.s;w+=r.w}}return s<8||(s-w)/s<.88});const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
  $('prog').innerHTML=`<div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at 88% or more and your last three mocks were 46+.':`${weak.length?'Still to get to 88% (with at least 8 answers): '+weak.map(k=>TOPICS[k]).join(', ')+'. ':''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p style="color:var(--mut)">Saved in this browser only. Aim for 88% or more in every topic (that is 44 out of 50).</p><table class="gl"><tr><td>Topic</td><td style="text-align:right">Answered</td><td style="text-align:right">Right</td></tr>${rows}</table><h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
- $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[]};save();renderProg()}}}
+ $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[]};saveLocal();pushSync(true);renderProg()}}}
+renderGH();pullSync();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncT)pushSync()}else pullSync()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
