@@ -11,8 +11,12 @@
 <meta name="theme-color" content="#1f4e9c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Theory B">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Overpass is stored in the repo (fonts/, OFL licence) so the app needs no internet to look right */
+@font-face{font-family:Overpass;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: calm, practical, a study tool you open daily
    IDEA: Dutch road signage, the blue info sign and the white exam card
@@ -187,7 +191,7 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 
 <section class="view" id="v-progress">
   <div class="card"><h2>Your progress</h2><div id="prog"></div></div>
-  <div class="card"><h2>Save to GitHub</h2><p id="syncMsg" style="font-weight:600;color:var(--mut);margin-top:0"></p><div id="ghBox"></div></div>
+  <div class="card"><h2>Save to GitHub</h2><p id="syncMsg" style="font-weight:600;color:var(--mut);margin-top:0"></p><div id="ghBox"></div><p id="offMsg" style="color:var(--mut);margin:14px 0 0"></p></div>
 </section>
 
 </div></main>
@@ -578,7 +582,11 @@ TOPICS.clip='Animated clips';
 let ST={};try{ST=JSON.parse(localStorage.getItem('cbrB')||'{}')}catch(e){ST={}}
 if(!ST.q)ST.q={};if(!ST.mocks)ST.mocks=[];
 const saveLocal=()=>{try{localStorage.setItem('cbrB',JSON.stringify(ST))}catch(e){}};
-const save=()=>{saveLocal();queueSync()};
+const LG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const LS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+/* cbrB-dirty: answers not on GitHub yet. cbrB-reset: a reset not on GitHub yet. Both survive closing the app offline. */
+const save=()=>{saveLocal();LS('cbrB-dirty',String(Date.now()));queueSync()};
+const OFFLINE='Offline. Progress is saved on this device and goes to GitHub when you\'re back online.';
 /* ---------- GitHub sync: cbr-theory.json in the private life-hub-data repo, same access key as the Life hub ---------- */
 const FILE='cbr-theory.json';
 let GH=null,syncT=null,chain=Promise.resolve();try{GH=JSON.parse(localStorage.getItem('lh-gh')||'null')}catch(e){}
@@ -591,9 +599,9 @@ function clean(d){const o={q:{},mocks:[]};if(d&&d.q&&typeof d.q==='object')for(c
 function mergeST(a,b){a=clean(a);b=clean(b);const o={q:{},mocks:[]};for(const src of[a,b])for(const[k,v]of Object.entries(src.q)){const x=o.q[k]||(o.q[k]={s:0,w:0});x.s=Math.max(x.s,v.s);x.w=Math.max(x.w,v.w)}const seen=new Set();for(const m of[...a.mocks,...b.mocks]){if(seen.has(m.id))continue;seen.add(m.id);o.mocks.push(m)}o.mocks.sort((x,y)=>x.t-y.t);return o}
 function syncStatus(t){const el=document.getElementById('syncMsg');if(el)el.textContent=t}
 function queueSync(){if(!GH)return;clearTimeout(syncT);syncT=setTimeout(()=>pushSync(),15000)}
-function pushSync(replace){if(!GH)return;clearTimeout(syncT);syncT=null;syncStatus('Saving to GitHub…');
- chain=chain.then(async()=>{for(let i=0;i<3;i++){try{const cur=await ghGet();const m=replace?{q:{},mocks:[]}:mergeST(cur?cur.data:{},ST);await ghPut({v:1,q:m.q,mocks:m.mocks,updated:new Date().toISOString()},cur&&cur.sha,replace?'Reset theory progress':'Theory progress');if(!replace){ST=mergeST(ST,m);saveLocal()}syncStatus('Saved to GitHub');return}catch(e){if(e===409||e===422)continue;syncStatus(e===401||e===403?'Your access key isn\'t working. Progress is saved on this device only.':navigator.onLine===false?'Offline. Saved on this device, it will go to GitHub next time.':'Couldn\'t save to GitHub. Saved on this device.');return}}syncStatus('Couldn\'t save to GitHub. Try again later.')}).catch(()=>{})}
-async function pullSync(){if(!GH){syncStatus('Not connected, saved on this device only.');return}try{await chain;const cur=await ghGet();if(cur){ST=mergeST(ST,cur.data);saveLocal();if(document.getElementById('v-progress').classList.contains('on'))renderProg()}syncStatus('Synced with GitHub')}catch(e){syncStatus(e===401||e===403||e===404?'That access key or repo didn\'t work. Paste the key again below.':'Couldn\'t reach GitHub, using this device\'s copy.')}}
+function pushSync(replace){if(!GH)return;clearTimeout(syncT);syncT=null;if(replace)LS('cbrB-reset','1');syncStatus('Saving to GitHub…');
+ chain=chain.then(async()=>{for(let i=0;i<3;i++){try{const rs=!!LG('cbrB-reset'),stamp=LG('cbrB-dirty');const cur=await ghGet();const m=rs?clean(ST):mergeST(cur?cur.data:{},ST);await ghPut({v:1,q:m.q,mocks:m.mocks,updated:new Date().toISOString()},cur&&cur.sha,rs?'Reset theory progress':'Theory progress');if(rs)LS('cbrB-reset');else{ST=mergeST(ST,m);saveLocal()}if(LG('cbrB-dirty')===stamp)LS('cbrB-dirty');syncStatus('Saved to GitHub');return}catch(e){if(e===409||e===422)continue;syncStatus(e===401||e===403?'Your access key isn\'t working. Progress is saved on this device only.':navigator.onLine===false?OFFLINE:'Couldn\'t save to GitHub. Saved on this device.');return}}syncStatus('Couldn\'t save to GitHub. Try again later.')}).catch(()=>{})}
+async function pullSync(){if(!GH){syncStatus('Not connected, saved on this device only.');return}try{await chain;if(LG('cbrB-reset')){pushSync();return}const cur=await ghGet();if(cur){ST=mergeST(ST,cur.data);saveLocal();if(document.getElementById('v-progress').classList.contains('on'))renderProg()}if(LG('cbrB-dirty'))pushSync();else syncStatus('Synced with GitHub')}catch(e){syncStatus(e===401||e===403||e===404?'That access key or repo didn\'t work. Paste the key again below.':navigator.onLine===false?OFFLINE:'Couldn\'t reach GitHub, using this device\'s copy.')}}
 function renderGH(){const box=document.getElementById('ghBox');if(!box)return;
  if(!location.hostname.endsWith('github.io')){box.innerHTML='<p style="margin:0">Saving to GitHub works in the app at martinaregan.github.io/cbr-theory.</p>';return}
  if(GH){box.innerHTML=`<p style="margin:0">Connected to <b>${esc(GH.repo)}</b>. Your progress is saved there as ${FILE}, so your phone and laptop stay in sync.</p>`;return}
@@ -753,7 +761,8 @@ function renderProg(){const rows=Object.entries(TOPICS).filter(([k])=>!['all','w
  $('prog').innerHTML=`<div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at 88% or more and your last three mocks were 46+.':`${weak.length?'Still to get to 88% (with at least 8 answers): '+weak.map(k=>TOPICS[k]).join(', ')+'. ':''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p style="color:var(--mut)">Saved in this browser only. Aim for 88% or more in every topic (that is 44 out of 50).</p><table class="gl"><tr><td>Topic</td><td style="text-align:right">Answered</td><td style="text-align:right">Right</td></tr>${rows}</table><h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
  $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[]};saveLocal();pushSync(true);renderProg()}}}
 renderGH();pullSync();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncT)pushSync()}else pullSync()});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>pullSync());addEventListener('offline',()=>{if(GH)syncStatus(OFFLINE)});
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{const el=$('offMsg');if(el)el.textContent='Works offline. The whole app is saved on this device, so you can practise with no internet.'}).catch(()=>{});
 }
 </script>
 </body>
