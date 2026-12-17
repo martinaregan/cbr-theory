@@ -3,7 +3,7 @@
 Practice app for the Dutch CBR car (B) theory exam, in English.
 
 - Study notes for all nine CBR exam subjects, plus the full official sign list
-- Animated traffic clips that play, then ask a question
+- Animated traffic clips from the driver's seat, like the real CBR animations, with a view from above after you answer
 - Around 270 practice questions, including choose-all-that-apply questions
 - Timed 50-question mock exam with the real pass mark (44)
 - Works fully offline once you've opened it once (fonts included, nothing loads from outside)
