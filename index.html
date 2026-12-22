@@ -75,14 +75,22 @@ main{padding:22px 0 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
 .card h2{font-size:24px}.card h3{font-size:19px;margin-top:1.1em}
 .card ul{padding-left:1.2em;margin:.4em 0}.card li{margin:.25em 0}
-.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.toc a{background:var(--blue2);color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.cts{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;color:var(--mut)}.cts b.ok{color:var(--ok)}.cts b.bad{color:var(--bad)}
+#nlist .pbar{margin:0 0 14px}
+#nlist details{border-top:1px solid var(--line)}
+#nlist summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 32px 13px 0;min-height:50px;font-weight:700;font-size:17px;line-height:1.25}
+#nlist summary::after{right:6px}#nlist summary span{flex:none;color:var(--mut);font-size:14px;font-weight:400}
+.nrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 0;min-height:46px;line-height:1.25}
+.nrow i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);font:800 13px/18px Overpass,sans-serif;text-align:center}
+.nrow.read i{background:var(--ok);border-color:var(--ok);color:var(--card)}.nrow.read i::before{content:'✓'}
+#nlist .nin{padding-bottom:8px}#nlist .btn{margin-bottom:16px}
+#notes .nb{padding:0}#notes .tz{margin:-6px 0 12px}
+@media (max-width:560px){header .wrap{gap:12px;padding-top:12px;padding-bottom:12px}header p,.facts{display:none}.hsign{width:40px;height:40px}header h1{font-size:22px}}
 .key{background:var(--blue2);border-left:5px solid var(--blue);padding:10px 14px;border-radius:6px;margin:.8em 0}
 .warn{border-left-color:var(--red)}
 table.gl{width:100%;border-collapse:collapse;font-size:15px}
 table.gl td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
 table.gl td:first-child{font-weight:700;width:38%}
-.grp{margin-bottom:18px}.gh{font-size:15px;color:var(--mut);font-weight:800;margin:18px 4px 8px}
 details>summary{list-style:none;cursor:pointer;position:relative}details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
 details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
@@ -95,7 +103,6 @@ details.note[open]>summary{border-bottom:1px solid var(--line)}
 details.sub{border-bottom:1px solid var(--line)}details.sub:last-child{border-bottom:0}
 details.sub>summary{padding:12px 36px 12px 0;font-weight:700;min-height:44px}details.sub>summary::after{right:8px}
 .subin{padding-bottom:12px}.slist{columns:2 260px;font-size:15px}
-.tocb{border:0;background:var(--blue);color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700}
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 .plan div{background:var(--blue2);border-radius:8px;padding:12px}
 .plan b{display:block;color:var(--blue);font-size:15px}
@@ -105,7 +112,7 @@ details.sub>summary{padding:12px 36px 12px 0;font-weight:700;min-height:44px}det
 <main><div class="wrap">
 
 <section class="view on" id="v-notes">
-  <div class="toc" id="toc"></div>
+  <div class="card" id="nlist"></div>
   <div id="notes"></div>
 </section>
 
@@ -160,9 +167,8 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 .tl{display:grid;gap:8px}
 .tl button{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:48px}
 .tl button:hover{border-color:var(--blue)}
-.tl .tph span:first-child{font-weight:700;font-size:17px;line-height:1.25}
-.tl .ct{flex:none;color:var(--mut);font-size:14px}
-.tl .pbar{height:7px;margin:7px 0 0}
+.tl .tt{display:block;font-weight:700;font-size:17px;line-height:1.25}
+.tl .pbar{height:7px;margin:7px 0 5px}
 .mix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #pbox{scroll-margin-top:72px}
 </style>
@@ -203,8 +209,6 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 .lh{margin-bottom:.2em}.lsub{margin:0 0 8px;color:var(--mut);font-size:14px}
 .tph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .tph b{font-weight:800;font-size:18px}.tph b.good{color:var(--ok)}.tph b.weak{color:var(--bad)}
-.nb .rd{margin-top:14px}
-details.note.read>summary .st::after{content:'✓ Read';margin-left:8px;color:var(--ok);font-size:14px;white-space:nowrap}
 </style>
 <section class="view" id="v-progress">
   <div class="card"><h2>Your progress</h2><div id="prog"></div></div>
@@ -831,16 +835,29 @@ const TEASE={exam:'50 questions, 30 minutes, 44 to pass, English at every centre
 const NB=Object.fromEntries(NOTES.map(n=>[n[0],n]));
 const subs=html=>{const p=html.split(/<h3>(.*?)<\/h3>/);if(p.length<2)return html;let o=p[0];for(let i=1;i<p.length;i+=2)o+=`<details class="sub"><summary>${p[i]}</summary><div class="subin">${p[i+1]}</div></details>`;return o};
 const signList=html=>html.replace(/<table class="gl">([\s\S]*)<\/table>/,(m,rows)=>[...rows.matchAll(/<tr><td>(.*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map(r=>`<details class="sub"><summary>${r[1]}</summary><ul class="slist">${r[2].split(' · ').map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
-$('toc').innerHTML=GROUPS.map(g=>`<a href="#g-${g[0]}">${g[1]}</a>`).join('')+'<button type="button" class="tocb" id="openAll">Open all</button>';
-$('notes').innerHTML=GROUPS.map(g=>`<section class="grp" id="g-${g[0]}"><h2 class="gh">${g[1]}</h2>${g[2].filter(id=>NB[id]).map(id=>{const n=NB[id];const body=id==='allsigns'?signList(n[2]):subs(n[2]);return`<details class="note" id="n-${id}"${id==='exam'?' open':''}><summary><span class="st">${n[1]}</span><span class="tz">${TEASE[id]||''}</span></summary><div class="nb">${body}<button type="button" class="btn ghost rd" data-rd="${id}"></button></div></details>`}).join('')}</section>`).join('');
+const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
+const NIDS=GROUPS.flatMap(g=>g[2]).filter(id=>NB[id]);
+$('notes').innerHTML=NIDS.map(id=>{const n=NB[id],body=id==='allsigns'?signList(n[2]):subs(n[2]);return`<article class="card" id="n-${id}" hidden><h2>${n[1]}</h2>${TEASE[id]&&TEASE[id]!==n[1]?`<p class="tz">${TEASE[id]}</p>`:''}<div class="nb">${body}</div><div class="nav2"><button type="button" class="btn ghost" data-rd="${id}"></button><button type="button" class="btn" data-next="${id}"></button></div></article>`}).join('');
+$('nlist').innerHTML='<h2>Study notes</h2><p style="margin:0 0 6px" id="nsum"></p><div id="nbar"></div><button type="button" class="btn" id="ncont"></button>'+GROUPS.map(g=>`<details><summary>${g[1]}<span data-g="${g[0]}"></span></summary><div class="nin">${g[2].filter(id=>NB[id]).map(id=>`<button type="button" class="nrow" data-n="${id}"><i aria-hidden="true"></i><span>${NB[id][1]}</span></button>`).join('')}</div></details>`).join('');
+let NOTE=null; // the note that's open, or null for the list
+function openNote(id){NOTE=id;$('nlist').hidden=!!id;document.querySelectorAll('#notes article').forEach(a=>a.hidden=a.id!=='n-'+id);markNotes()}
 const isRead=id=>!!(ST.n[id]&&ST.n[id].d);
-function markNotes(){document.querySelectorAll('#notes .rd').forEach(b=>{const r=isRead(b.dataset.rd);b.textContent=r?'Mark as not read':'Mark as read';b.classList.toggle('ghost',r);$('n-'+b.dataset.rd).classList.toggle('read',r)});
- for(const g of GROUPS){const ids=g[2].filter(id=>NB[id]);document.querySelector('#g-'+g[0]+' .gh').textContent=`${g[1]} (${ids.filter(isRead).length} of ${ids.length} read)`}}
-$('notes').addEventListener('click',e=>{const b=e.target.closest('.rd');if(!b)return;const id=b.dataset.rd,d=!isRead(id);ST.n[id]={t:Date.now(),d:d?1:0};save();markNotes();if(d){$('n-'+id).open=false;$('n-'+id).scrollIntoView({block:'center'})}});
-markNotes();
-$('toc').addEventListener('click',e=>{const b=e.target.closest('#openAll');if(b){const open=b.textContent==='Open all';document.querySelectorAll('#notes details').forEach(d=>d.open=open);b.textContent=open?'Close all':'Open all';return}const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
-$('notes').addEventListener('click',e=>{const a=e.target.closest('a[href^="#n-"]');if(!a)return;e.preventDefault();const d=document.querySelector(a.getAttribute('href'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}});
+const nextNote=id=>{const i=NIDS.indexOf(id);return[...NIDS.slice(i+1),...NIDS.slice(0,i)].find(x=>!isRead(x))};
+function setRead(id,d){ST.n[id]={t:Date.now(),d:d?1:0};save()}
+function markNotes(){const r=NIDS.filter(isRead).length,u=NIDS.find(id=>!isRead(id));
+ $('nsum').innerHTML=`<b>${r} of ${NIDS.length}</b> read`;$('nbar').innerHTML=pbar({ok:r,bad:0,new:NIDS.length-r});
+ $('ncont').hidden=!u;if(u){$('ncont').textContent=(r?'Next: ':'Start: ')+NB[u][1];$('ncont').dataset.n=u}
+ document.querySelectorAll('.nrow').forEach(b=>{const d=isRead(b.dataset.n);b.classList.toggle('read',d);b.setAttribute('aria-label',NB[b.dataset.n][1]+(d?', read':', not read'))});
+ for(const g of GROUPS){const ids=g[2].filter(id=>NB[id]);document.querySelector(`[data-g=${g[0]}]`).textContent=`${ids.filter(isRead).length} of ${ids.length} read`}
+ if(NOTE){const d=isRead(NOTE),n=nextNote(NOTE),a=$('n-'+NOTE);const x=a.querySelector('[data-rd]');x.textContent='Mark as not read';x.hidden=!d;const b=a.querySelector('[data-next]');b.textContent=n?(d?'Next note':'Mark as read, next note'):d?'All notes':'Mark as read'}}
+$('nlist').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openNote(b.dataset.n);scrollTo(0,0)}});
+$('notes').addEventListener('click',e=>{const l=e.target.closest('a[href^="#n-"]'),rd=e.target.closest('[data-rd]'),nx=e.target.closest('[data-next]');
+ if(l){e.preventDefault();const id=l.getAttribute('href').slice(3);if(NB[id]){openNote(id);scrollTo(0,0)}}
+ else if(rd){setRead(rd.dataset.rd,!isRead(rd.dataset.rd));markNotes()}
+ else if(nx){const id=nx.dataset.next,n=nextNote(id);if(!isRead(id))setRead(id,true);openNote(n||null);scrollTo(0,0)}});
 $('hsign').innerHTML=S(`<rect x="6" y="6" width="88" height="88" rx="10" fill="#fff"/><rect x="13" y="13" width="74" height="74" rx="6" fill="${BLUE}"/>${txt('B',50,73,58,'#fff')}`);
+
+markNotes();
 
 /* ---------- signs view ---------- */
 const SCAT=[['Priority','Who goes first',['prio','endprio','giveway','stop','priojct']],['Speed','Limits and advice',['speed30','endspeed','zone30','advisory']],['Bans and closed roads','Red ring signs',['noentry','closed','noovertake','nocars','nolorry','height','uturn','endall']],['Instructions','Blue round signs you must follow',['cycle','rb','keepright']],['Road types and places','Where you are and what applies',['builtup','motorway','autoweg','erf','oneway','fietspad','deadend','zebra']],['Stopping and parking','Parking signs and bans',['nopark','nostop','park','bluezone','disabled','charging']],['Warnings','Red triangles',['kids','lights','bend','works','slippery','queue','gate','narrow','rail']]];
@@ -849,12 +866,12 @@ $('sgrid').innerHTML=SCAT.map(c=>`<details class="note"><summary><span class="st
 
 /* ---------- tabs ---------- */
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();if(v==='practice')fillTopics();window.scrollTo({top:0})}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);if(b.dataset.v==='practice'&&$('v-practice').classList.contains('on'))toPicker();show(b.dataset.v)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);if(b.dataset.v==='practice'&&$('v-practice').classList.contains('on'))toPicker();if(b.dataset.v==='notes')openNote(null);show(b.dataset.v)});
 
 /* ---------- practice ---------- */
 const TG=[['Mixed',['all','weak']],['Pictures and clips',['clip','junction','sign','hazard']],['Rules',['priority','speed','overtake','parking','motorway','markings','users','weather','rules','vehicle','adas','law']],['Other',['exam']]];
-const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
-const fillTopics=()=>{const bad=topicStat().bad;$('pick').innerHTML=`<h2>Pick a topic</h2><div class="mix"><button class="btn" data-t="all">Mix of everything</button><button class="btn ghost" data-t="weak">Weak spots${bad?` (${bad})`:''}</button></div>`+TG.slice(1).map(g=>`<h3>${g[0]}</h3><div class="tl">${g[1].filter(k=>TOPICS[k]).map(k=>{const c=topicStat(k);return`<button data-t="${k}"><span class="tph"><span>${TOPICS[k]}</span><span class="ct">${c.done} of ${c.all} done</span></span>${pbar(c)}</button>`}).join('')}</div>`).join('')+'<p class="keyrow" style="margin:14px 0 0"><span><i class="ok"></i>right</span><span><i class="bad"></i>wrong</span><span><i class="new"></i>not tried</span></p>'};
+const counts=c=>c.done?`<span class="cts"><b class="ok">${c.ok} right</b><b class="bad">${c.bad} wrong</b><span>${c.new?c.new+' not tried':'all tried'}</span></span>`:`<span class="cts"><span>${c.all} questions, not started</span></span>`;
+const fillTopics=()=>{const bad=topicStat().bad;$('pick').innerHTML=`<h2>Pick a topic</h2><div class="mix"><button class="btn" data-t="all">Mix of everything</button><button class="btn ghost" data-t="weak">Weak spots${bad?` (${bad})`:''}</button></div>`+TG.slice(1).map(g=>`<h3>${g[0]}</h3><div class="tl">${g[1].filter(k=>TOPICS[k]).map(k=>{const c=topicStat(k);return`<button data-t="${k}"><span class="tt">${TOPICS[k]}</span>${pbar(c)}${counts(c)}</button>`}).join('')}</div>`).join('')};
 const inRound=on=>{$('pick').hidden=on;$('pbox').hidden=!on};
 const toPicker=()=>{cancelAnimationFrame(RAF);fillTopics();inRound(false)};
 fillTopics();
@@ -907,24 +924,25 @@ function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;
 const LVL=[['weak','Needs work','Under 70% right'],['near','Nearly there','70 to 87% right'],['good','Good at','88% or more right, which is exam level'],['early','Too early to say','Fewer than 8 questions tried'],['none','Not started','']];
 const NOTE_FOR=k=>k==='junction'?'priority':k==='sign'?'allsigns':NB[k]?k:null;
 function topicRow([k,c],open){const id=NOTE_FOR(k),bad=Q.filter(q=>q.t===k&&stat(q)==='bad');
- return`<details class="note tp" data-k="${k}"${open?' open':''}><summary><span class="tph"><span class="st">${TOPICS[k]}</span>${c.done?`<b class="${c.lvl}">${c.pct}%</b>`:''}</span>${pbar(c)}<span class="tz">${c.done?`${c.ok} right, ${c.bad} wrong, ${c.new?c.new+' not tried':'all tried'}`:c.all+' questions, none tried'}</span></summary><div class="nb"><div class="nav2" style="justify-content:flex-start;margin:10px 0">${c.new?`<button class="btn" data-go="new">Do untried (${c.new})</button>`:''}${c.bad?`<button class="btn" data-go="bad">Redo wrong (${c.bad})</button>`:''}${!c.new&&!c.bad?'<button class="btn" data-go="">Practise again</button>':''}${id?`<button class="btn ghost" data-note="${id}">Notes${isRead(id)?' (read)':' (not read)'}</button>`:''}</div>${bad.length?`<b>Wrong last time</b><ul>${bad.map(q=>`<li>${esc(q.q)}${q.sign&&SIGNS[q.sign]?' <span style="color:var(--mut)">('+esc(SIGNS[q.sign].en)+')</span>':''}</li>`).join('')}</ul>`:''}</div></details>`}
+ return`<details class="note tp" data-k="${k}"${open?' open':''}><summary><span class="tph"><span class="st">${TOPICS[k]}</span>${c.done?`<b class="${c.lvl}">${c.pct}%</b>`:''}</span>${pbar(c)}${counts(c)}</summary><div class="nb"><div class="nav2" style="justify-content:flex-start;margin:10px 0">${c.new?`<button class="btn" data-go="new">Do untried (${c.new})</button>`:''}${c.bad?`<button class="btn" data-go="bad">Redo wrong (${c.bad})</button>`:''}${!c.new&&!c.bad?'<button class="btn" data-go="">Practise again</button>':''}${id?`<button class="btn ghost" data-note="${id}">Notes${isRead(id)?' (read)':' (not read)'}</button>`:''}</div>${bad.length?`<b>Wrong last time</b><ul>${bad.map(q=>`<li>${esc(q.q)}${q.sign&&SIGNS[q.sign]?' <span style="color:var(--mut)">('+esc(SIGNS[q.sign].en)+')</span>':''}</li>`).join('')}</ul>`:''}</div></details>`}
 function renderProg(){const was=new Set([...document.querySelectorAll('#prog details[open]')].map(d=>d.dataset.k));
- const ts=Object.keys(TOPICS).filter(k=>!['all','weak'].includes(k)).map(k=>[k,topicStat(k)]),tot=topicStat(),ids=GROUPS.flatMap(g=>g[2]).filter(id=>NB[id]),read=ids.filter(isRead).length;
+ const ts=Object.keys(TOPICS).filter(k=>!['all','weak'].includes(k)).map(k=>[k,topicStat(k)]),tot=topicStat(),ids=NIDS,read=ids.filter(isRead).length;
  const rows=LVL.map(([l,name,sub])=>{const t=ts.filter(x=>x[1].lvl===l).sort((a,b)=>a[1].pct-b[1].pct);return t.length?`<h3 class="lh">${name} <span class="cnt">${t.length}</span></h3>${sub?`<p class="lsub">${sub}</p>`:''}${t.map(x=>topicRow(x,was.has(x[0]))).join('')}`:''}).join('');
  const mk=ST.mocks.slice(-10).reverse().map(m=>`<tr><td>${esc(m.d)}</td><td style="text-align:right;font-weight:800;color:${m.s>=44?'var(--ok)':'var(--bad)'}">${m.s}/50</td></tr>`).join('');
  const weak=Object.keys(MIX).filter(k=>topicStat(k).lvl!=='good');const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
  $('prog').innerHTML=`<p class="tot"><b>${tot.done} of ${tot.all}</b> questions tried</p>${pbar(tot)}<p class="keyrow"><span><i class="ok"></i>${tot.ok} right last time</span><span><i class="bad"></i>${tot.bad} wrong last time</span><span><i class="new"></i>${tot.new} not tried</span></p><p style="margin:0 0 16px">Study notes: <b>${read} of ${ids.length}</b> read</p><div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at exam level and your last three mocks were 46+.':`${weak.length?`${Object.keys(MIX).length-weak.length} of ${Object.keys(MIX).length} exam topics are at exam level. `:''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p class="lsub">Tap a topic to see what you got wrong and practise it. Scores use your latest answer to each question.</p>${rows}<h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
- $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');startPractice(k,g.dataset.go||undefined)}else if(n){show('notes');const d=$('n-'+n.dataset.note);d.open=true;d.scrollIntoView()}};
+ $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');startPractice(k,g.dataset.go||undefined)}else if(n){openNote(n.dataset.note);show('notes')}};
  $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[],n:{}};saveLocal();pushSync(true);fillTopics();markNotes();renderProg()}}}
 /* ---------- back button ----------
    After each tap, if the screen changed, add it to the browser history. The phone's own back swipe then works too. */
-const here=()=>({v:document.querySelector('.view.on').id.slice(2),tab:document.querySelector('#tabs .on').dataset.v,r:$('v-practice').classList.contains('on')&&!$('pbox').hidden?(P?P.id:1):0});
+const here=()=>({v:document.querySelector('.view.on').id.slice(2),tab:document.querySelector('#tabs .on').dataset.v,r:$('v-practice').classList.contains('on')&&!$('pbox').hidden?(P?P.id:1):0,n:$('v-notes').classList.contains('on')?NOTE:null});
 let tapY=0;history.scrollRestoration='manual';history.replaceState({...here(),d:0,y:0},'');
 document.addEventListener('click',()=>{tapY=scrollY},true);
-document.addEventListener('click',()=>{const h=here(),c=history.state||{d:0};if(h.v===c.v&&h.tab===c.tab&&h.r===c.r)return;history.replaceState({...c,y:tapY},'');history.pushState({...h,d:c.d+1,y:0},'');$('back').hidden=false});
+document.addEventListener('click',()=>{const h=here(),c=history.state||{d:0};if(h.v===c.v&&h.tab===c.tab&&h.r===c.r&&h.n===(c.n||null))return;history.replaceState({...c,y:tapY},'');history.pushState({...h,d:c.d+1,y:0},'');$('back').hidden=false});
 $('back').onclick=()=>history.back();
 addEventListener('popstate',e=>{const c=e.state;if(!c||!c.v)return;cancelAnimationFrame(RAF);
  if(c.v==='practice'){if(c.r&&P&&P.id===c.r){inRound(true);if(!P.over)renderP()}else toPicker()}
+ if(c.v==='notes')openNote(NB[c.n]?c.n:null);
  show(c.v);if(c.v==='mock'&&M&&!M.done)renderM();
  const tab=c.v==='practice'&&!c.r?'practice':c.tab,tb=$('tabs');tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);if(on)tb.scrollLeft+=b.getBoundingClientRect().left-tb.getBoundingClientRect().left-14});
  $('back').hidden=!c.d;scrollTo(0,c.y||0)});
