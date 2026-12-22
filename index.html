@@ -154,15 +154,20 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 .opt.multi.sel::before{background:var(--blue);border-color:var(--blue)}
 .hint{color:var(--mut);font-size:14px;font-weight:600;margin:-8px 0 12px}
 </style>
+<style>
+.tl{display:grid;gap:8px}
+.tl button{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:48px}
+.tl button:hover{border-color:var(--blue)}
+.tl .tph span:first-child{font-weight:700;font-size:17px;line-height:1.25}
+.tl .ct{flex:none;color:var(--mut);font-size:14px}
+.tl .pbar{height:7px;margin:7px 0 0}
+.mix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pbox{scroll-margin-top:124px}
+#pback{margin-bottom:12px}
+</style>
 <section class="view" id="v-practice">
-  <div class="card">
-    <h2>Practice by topic</h2>
-    <div class="tools" style="margin:0">
-      <select id="topic"></select>
-      <button class="btn" id="startP">Start</button>
-      <span id="pscore" style="color:var(--mut);font-weight:600"></span>
-    </div>
-  </div>
+  <div class="card" id="pick"></div>
+  <button class="btn ghost" id="pback" hidden>&lsaquo; All topics</button>
   <div class="card" id="pbox" hidden></div>
 </section>
 
@@ -844,20 +849,23 @@ $('sgrid').innerHTML=SCAT.map(c=>`<details class="note"><summary><span class="st
 
 /* ---------- tabs ---------- */
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();if(v==='practice')fillTopics();window.scrollTo({top:0})}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');$('topic').value='clip';startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);show(b.dataset.v)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);if(b.dataset.v==='practice'&&$('v-practice').classList.contains('on'))toPicker();show(b.dataset.v)});
 
 /* ---------- practice ---------- */
 const TG=[['Mixed',['all','weak']],['Pictures and clips',['clip','junction','sign','hazard']],['Rules',['priority','speed','overtake','parking','motorway','markings','users','weather','rules','vehicle','adas','law']],['Other',['exam']]];
-const fillTopics=()=>{const cur=$('topic').value;$('topic').innerHTML=TG.map(g=>`<optgroup label="${g[0]}">${g[1].filter(k=>TOPICS[k]).map(k=>`<option value="${k}">${TOPICS[k]}${topLabel(k)}</option>`).join('')}</optgroup>`).join('');if(cur)$('topic').value=cur};
-const topLabel=k=>{if(k==='all')return'';if(k==='weak'){const n=topicStat().bad;return n?` (${n})`:''}const c=topicStat(k);return` (${c.done}/${c.all} done)`};
+const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
+const fillTopics=()=>{const bad=topicStat().bad;$('pick').innerHTML=`<h2>Pick a topic</h2><div class="mix"><button class="btn" data-t="all">Mix of everything</button><button class="btn ghost" data-t="weak">Weak spots${bad?` (${bad})`:''}</button></div>`+TG.slice(1).map(g=>`<h3>${g[0]}</h3><div class="tl">${g[1].filter(k=>TOPICS[k]).map(k=>{const c=topicStat(k);return`<button data-t="${k}"><span class="tph"><span>${TOPICS[k]}</span><span class="ct">${c.done} of ${c.all} done</span></span>${pbar(c)}</button>`}).join('')}</div>`).join('')+'<p class="keyrow" style="margin:14px 0 0"><span><i class="ok"></i>right</span><span><i class="bad"></i>wrong</span><span><i class="new"></i>not tried</span></p>'};
+const inRound=on=>{$('pick').hidden=on;$('pback').hidden=!on;$('pbox').hidden=!on};
+const toPicker=()=>{cancelAnimationFrame(RAF);fillTopics();inRound(false)};
 fillTopics();
 let P=null;
 function poolFor(t){if(t==='all')return Q.filter(q=>q.t!=='exam');if(t==='weak')return Q.filter(q=>stat(q)==='bad');return Q.filter(q=>q.t===t)}
 /* only: 'new' or 'bad' limits the round to those. Otherwise untried questions come first, then wrong ones. */
-function startPractice(t,only){let pool=poolFor(t);if(only)pool=pool.filter(q=>stat(q)===only);$('pbox').hidden=false;if(!pool.length){$('pbox').innerHTML=`<p>${only==='new'?'You\'ve tried every question in this topic.':topicStat().done?'Nothing to redo. You got every question right the last time you answered it.':'No weak spots yet. Do some practice or a mock first.'}</p>`;return}
+function startPractice(t,only){let pool=poolFor(t);if(only)pool=pool.filter(q=>stat(q)===only);inRound(true);if(!pool.length){$('pbox').innerHTML=`<p>${only==='new'?'You\'ve tried every question in this topic.':topicStat().done?'Nothing to redo. You got every question right the last time you answered it.':'No weak spots yet. Do some practice or a mock first.'}</p>`;return}
  const rank={new:0,bad:1,ok:2};pool=shuf(pool).sort((a,b)=>rank[stat(a)]-rank[stat(b)]).slice(0,20);P={t,only,items:pool.map(inst),i:0,right:0,done:0};renderP()}
-$('startP').onclick=()=>startPractice($('topic').value);
-$('signQuiz').onclick=()=>{show('practice');$('topic').value='sign';startPractice('sign')};
+$('pick').onclick=e=>{const b=e.target.closest('[data-t]');if(b){startPractice(b.dataset.t);$('pbox').scrollIntoView({block:'start'})}};
+$('pback').onclick=()=>{toPicker();window.scrollTo({top:0})};
+$('signQuiz').onclick=()=>{show('practice');startPractice('sign')};
 function qBody(it,locked,mode){const q=it.q;let h=`<p class="qtext">${esc(q.q)}</p>${q.m?'<p class="hint">Choose all that are correct.</p>':''}${pic(q)}`;
  if(q.num!=null){h+=`<div class="numrow"><input id="numIn" inputmode="decimal" placeholder="Type a number" value="${it.ans!=null?esc(it.ans):''}" ${locked?'disabled':''}><button class="btn" id="numGo" ${locked?'disabled':''}>Answer</button></div>`}
  else{const chosen=q.m?((mode==='p'?it.sel:it.ans)||[]):null;h+='<div class="opts">'+it.ord.map(oi=>{let c='opt'+(q.m?' multi':'');if(locked){const ok=q.m?q.m.includes(oi):oi===q.a,picked=q.m?(it.ans||[]).includes(oi):oi===it.ans;if(ok)c+=' right';else if(picked)c+=' wrong';if(q.m&&picked)c+=' sel'}else if(q.m?chosen.includes(oi):oi===it.ans)c+=' sel';return`<button class="${c}" data-o="${oi}" ${locked?'disabled':''}>${esc(q.o[oi])}</button>`}).join('')+'</div>';if(q.m&&!locked&&mode==='p')h+='<div class="nav2" style="margin-top:10px"><button class="btn" id="mCheck">Check answer</button></div>'}
@@ -865,7 +873,7 @@ function qBody(it,locked,mode){const q=it.q;let h=`<p class="qtext">${esc(q.q)}<
 function renderP(){const it=P.items[P.i],locked=it.ans!==null;let h=`<div class="qhead"><span>Question ${P.i+1} of ${P.items.length}</span><span>${TOPICS[it.q.t]}</span></div>`+qBody(it,locked,'p');
  if(locked){const ok=isRight(it);h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct':'Not quite'}${!ok&&it.q.num!=null?': the answer is '+it.q.num:''}${!ok&&it.q.m?': the right answers are '+esc(it.q.m.map(i=>it.q.o[i]).join('; ')):''}</b>${esc(it.q.e)}</div>`}
  h+=`<div class="nav2"><span style="align-self:center;color:var(--mut);font-weight:600">${P.right} right of ${P.done}</span>${locked?`<button class="btn" id="pNext">${P.i<P.items.length-1?'Next question':'Finish'}</button>`:''}</div>`;
- $('pbox').innerHTML=h;$('pscore').textContent='';
+ $('pbox').innerHTML=h;
  mountClip($('pbox'),it);
  if(!locked){if(it.q.m){$('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;it.sel=it.sel||[];it.sel=it.sel.includes(o)?it.sel.filter(x=>x!==o):[...it.sel,o];renderP()});$('mCheck').onclick=()=>{if(it.sel&&it.sel.length)answerP(it.sel.slice().sort())}}else $('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerP(+b.dataset.o));const g=$('numGo');if(g){const f=()=>{const v=$('numIn').value.trim();if(v)answerP(v)};g.onclick=f;$('numIn').onkeydown=e=>{if(e.key==='Enter')f()};$('numIn').focus()}}
  else $('pNext').onclick=()=>{if(P.i<P.items.length-1){P.i++;renderP();$('pbox').scrollIntoView({block:'start'})}else{$('pbox').innerHTML=`<h2>${P.right} out of ${P.done}</h2><p>${P.right/P.done>=0.88?'That is exam level for this topic.':'Below exam level (88%). Go back over the notes for this topic and try again.'}</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="again">Another round</button><button class="btn ghost" id="toProg">See my progress</button></div>`;$('again').onclick=()=>startPractice(P.t,P.only);$('toProg').onclick=()=>show('progress')}}}
@@ -894,12 +902,11 @@ function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;
  const wrong=M.items.filter(it=>!(it.ans!==null&&isRight(it)));
  let h=`<div class="big ${r>=44?'pass':'fail'}">${r}/50</div><h2 style="margin-top:.4em">${r>=44?'Pass':'Fail'}${r>=44&&r<46?', but only just':''}</h2><p>You needed 44. Time used: about ${used} min.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="mAgain">New mock</button><button class="btn ghost" id="mWeak">Practise weak spots</button></div>`;
  if(wrong.length)h+='<h3 style="margin-top:1.2em">What you got wrong</h3>'+wrong.map(it=>{const q=it.q,your=it.ans===null?'no answer':(q.m?it.ans.map(i=>q.o[i]).join('; '):q.num!=null?it.ans:q.o[it.ans]),cor=q.m?q.m.map(i=>q.o[i]).join('; '):q.num!=null?q.num:q.o[q.a];return`<div class="rev">${q.sign?`<div style="width:56px;height:56px;float:right">${signSVG(q.sign)}</div>`:''}<p><b>${esc(q.q)}</b></p><p style="color:var(--bad)">You: ${esc(your)}</p><p style="color:var(--ok)">Right: ${esc(cor)}</p><p style="color:var(--mut);font-size:15px">${esc(q.e)}</p></div>`}).join('');
- $('mbox').innerHTML=h;$('mAgain').onclick=()=>$('startM').onclick();$('mWeak').onclick=()=>{show('practice');$('topic').value='weak';startPractice('weak')}}
+ $('mbox').innerHTML=h;$('mAgain').onclick=()=>$('startM').onclick();$('mWeak').onclick=()=>{show('practice');startPractice('weak')}}
 
 /* ---------- progress ---------- */
 const LVL=[['weak','Needs work','Under 70% right'],['near','Nearly there','70 to 87% right'],['good','Good at','88% or more right, which is exam level'],['early','Too early to say','Fewer than 8 questions tried'],['none','Not started','']];
 const NOTE_FOR=k=>k==='junction'?'priority':k==='sign'?'allsigns':NB[k]?k:null;
-const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
 function topicRow([k,c],open){const id=NOTE_FOR(k),bad=Q.filter(q=>q.t===k&&stat(q)==='bad');
  return`<details class="note tp" data-k="${k}"${open?' open':''}><summary><span class="tph"><span class="st">${TOPICS[k]}</span>${c.done?`<b class="${c.lvl}">${c.pct}%</b>`:''}</span>${pbar(c)}<span class="tz">${c.done?`${c.ok} right, ${c.bad} wrong, ${c.new?c.new+' not tried':'all tried'}`:c.all+' questions, none tried'}</span></summary><div class="nb"><div class="nav2" style="justify-content:flex-start;margin:10px 0">${c.new?`<button class="btn" data-go="new">Do untried (${c.new})</button>`:''}${c.bad?`<button class="btn" data-go="bad">Redo wrong (${c.bad})</button>`:''}${!c.new&&!c.bad?'<button class="btn" data-go="">Practise again</button>':''}${id?`<button class="btn ghost" data-note="${id}">Notes${isRead(id)?' (read)':' (not read)'}</button>`:''}</div>${bad.length?`<b>Wrong last time</b><ul>${bad.map(q=>`<li>${esc(q.q)}${q.sign&&SIGNS[q.sign]?' <span style="color:var(--mut)">('+esc(SIGNS[q.sign].en)+')</span>':''}</li>`).join('')}</ul>`:''}</div></details>`}
 function renderProg(){const was=new Set([...document.querySelectorAll('#prog details[open]')].map(d=>d.dataset.k));
@@ -908,7 +915,7 @@ function renderProg(){const was=new Set([...document.querySelectorAll('#prog det
  const mk=ST.mocks.slice(-10).reverse().map(m=>`<tr><td>${esc(m.d)}</td><td style="text-align:right;font-weight:800;color:${m.s>=44?'var(--ok)':'var(--bad)'}">${m.s}/50</td></tr>`).join('');
  const weak=Object.keys(MIX).filter(k=>topicStat(k).lvl!=='good');const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
  $('prog').innerHTML=`<p class="tot"><b>${tot.done} of ${tot.all}</b> questions tried</p>${pbar(tot)}<p class="keyrow"><span><i class="ok"></i>${tot.ok} right last time</span><span><i class="bad"></i>${tot.bad} wrong last time</span><span><i class="new"></i>${tot.new} not tried</span></p><p style="margin:0 0 16px">Study notes: <b>${read} of ${ids.length}</b> read</p><div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at exam level and your last three mocks were 46+.':`${weak.length?`${Object.keys(MIX).length-weak.length} of ${Object.keys(MIX).length} exam topics are at exam level. `:''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p class="lsub">Tap a topic to see what you got wrong and practise it. Scores use your latest answer to each question.</p>${rows}<h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
- $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');$('topic').value=k;startPractice(k,g.dataset.go||undefined)}else if(n){show('notes');const d=$('n-'+n.dataset.note);d.open=true;d.scrollIntoView()}};
+ $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');startPractice(k,g.dataset.go||undefined)}else if(n){show('notes');const d=$('n-'+n.dataset.note);d.open=true;d.scrollIntoView()}};
  $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[],n:{}};saveLocal();pushSync(true);fillTopics();markNotes();renderProg()}}}
 renderGH();pullSync();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncT)pushSync()}else pullSync()});
 addEventListener('online',()=>pullSync());addEventListener('offline',()=>{if(GH)syncStatus(OFFLINE)});
