@@ -62,6 +62,7 @@ nav{display:flex;align-items:center}nav .wrap{flex:1;width:100%}
 </div></header>
 <nav><button type="button" id="back" hidden>&lsaquo; Back</button><div class="wrap" id="tabs">
   <button data-v="notes" class="on">Study notes</button>
+  <button data-v="lessons">Lessons</button>
   <button data-v="signs">Signs</button>
   <button data-v="clips">Clips</button>
   <button data-v="practice">Practice</button>
@@ -133,6 +134,45 @@ details.sub>summary{padding:12px 36px 12px 0;font-weight:700;min-height:44px}det
 <section class="view on" id="v-notes">
   <div class="card" id="nlist"></div>
   <div id="notes"></div>
+</section>
+
+<style>
+#lstage{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--blue2);display:grid;place-items:center}
+#lstage canvas,.lz{width:100%;height:100%;display:block}
+#lh{font-size:22px;margin:14px 0 4px}#lt{margin:0;min-height:6.2em}
+#lsegs{display:flex;gap:4px;margin:0 0 6px}#lsegs button{flex:1;height:32px;border:0;padding:0;background:none;position:relative}
+#lsegs button::after{content:'';position:absolute;left:0;right:0;top:13px;height:6px;border-radius:3px;background:var(--line)}
+#lsegs .done::after{background:var(--ok)}#lsegs .cur::after{background:var(--yel)}
+.lctl{display:flex;gap:8px;margin-top:14px}.lctl .btn{padding:10px 14px}#lplay{flex:1}#lprev,#lnext{font-size:22px;line-height:1;width:50px}
+#lone .nav2 .btn[hidden]{display:none}
+.lpics{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px 14px;padding:10px;width:100%}
+.lpics>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;text-align:center;line-height:1.15;font-size:14px}
+.lpics.n1 .cp,.lpics.n2 .cp{width:104px;height:104px}.lpics.n1>div,.lpics.n2>div{width:126px;font-size:16px}.lpics.n3 .cp{width:80px;height:80px}
+.lpics.n1 .cp.num b,.lpics.n2 .cp.num b{font-size:30px}.lpics.n1 .cp.num b.sm,.lpics.n2 .cp.num b.sm{font-size:22px}
+.lpics .cp.num b.sm{font-size:15px}
+.lpics.n4>div,.lpics.n5>div{width:84px}.lpics.n4 .cp,.lpics.n5 .cp{width:62px;height:62px}.lpics.n4{gap:8px;padding:6px}.lpics.n4>div{width:calc(25% - 7px);max-width:104px;font-size:13px}.lpics.n4 .cp{width:58px;height:58px}
+@media (min-width:600px){.lpics>div,.lpics.n5>div{width:104px}}
+.go .lpics>div{animation:lpop .45s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes lpop{from{opacity:0;transform:scale(.4)}}
+.lbars{width:100%;padding:0 18px;display:grid;gap:20px}.lbars span{font-weight:700}
+.lbars i{display:flex;align-items:center;justify-content:flex-end;height:44px;margin-top:4px;border-radius:8px;background:var(--blue);color:#fff;font-style:normal;padding-right:12px;transform-origin:left}
+.go .lbars i{animation:lgrow 1s ease-out backwards}@keyframes lgrow{from{transform:scaleX(0)}}
+.go .lzcar{animation:lcar 1.8s .3s ease-out backwards}@keyframes lcar{from{transform:translateX(-300px)}}
+.go .lzone{animation:lblink .5s 2s 4 alternate}@keyframes lblink{to{opacity:.15}}
+.lthink{position:absolute;left:0;bottom:0;height:8px;width:100%;background:var(--yel);transform-origin:left;animation:lth 3.2s linear forwards}.lthink[hidden]{display:none}@keyframes lth{to{transform:scaleX(0)}}
+#lverse,.verse{border-left:5px solid var(--yel);padding:4px 0 4px 14px;margin:0 0 16px}#lverse p,.verse p{margin:0 0 .35em;font-size:18px;line-height:1.5}.verse p{font-size:16px}
+.kw{border:0;background:none;padding:0;color:inherit;font-weight:800;pointer-events:none}
+.blank .kw{pointer-events:auto;background:var(--blue2);border-radius:6px;padding:0 8px;min-height:30px}.blank .kw:not(.up){color:transparent;box-shadow:inset 0 -2px var(--mut)}.blank .kw.up{color:var(--ok)}
+#lall{padding-bottom:6px}#llist>details>summary{padding:13px 32px 13px 0;min-height:50px;font-weight:700;font-size:17px;border-top:1px solid var(--line)}
+</style>
+<section class="view" id="v-lessons">
+  <div class="card" id="llist">
+    <h2>Lessons</h2>
+    <p style="margin:0 0 4px">Watch a topic from scratch, then learn the rhyme for it.</p>
+    <p style="margin:0 0 14px" id="lsum"></p>
+    <div class="tiles" id="ltiles"></div>
+    <details><summary>All the rhymes</summary><div id="lall"></div></details>
+  </div>
+  <div class="card" id="lone" hidden></div>
 </section>
 
 <style>
@@ -1057,8 +1097,9 @@ const GROUPS=[['learn','The rules',['order','priority','speed','overtake','parki
 const NB=Object.fromEntries(NOTES.map(n=>[n[0],n]));
 const signList=html=>html.replace(/<table class="gl">([\s\S]*)<\/table>/,(m,rows)=>[...rows.matchAll(/<tr><td>(.*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map(r=>`<details class="sub"><summary>${r[1]}</summary><ul class="slist">${r[2].split(' · ').map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
 const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
+const LS_ID=new Set(GROUPS[0][2]); // notes with a lesson
 const NIDS=GROUPS.flatMap(g=>g[2]).filter(id=>NB[id]);
-$('notes').innerHTML=NIDS.map(id=>{const n=NB[id],body=CARDS[id]?cardsHtml(CARDS[id]):id==='allsigns'?signList(n[2]):n[2];return`<article class="card" id="n-${id}" hidden><h2>${n[1]}</h2>${MIX[id]||id==='order'?`<div class="tm"><button type="button" class="btn ghost" data-test></button><p class="lsub">Say each answer before you tap it.</p></div>`:''}<div class="nb">${body}</div>${MIX[id]?`<button type="button" class="btn" data-prac="${id}" style="margin-top:16px;width:100%">Quick check: 5 questions</button>`:''}<div class="nav2"><button type="button" class="btn ghost" data-rd="${id}"></button><button type="button" class="btn${MIX[id]?' ghost':''}" data-next="${id}"></button></div></article>`}).join('');
+$('notes').innerHTML=NIDS.map(id=>{const n=NB[id],body=CARDS[id]?cardsHtml(CARDS[id]):id==='allsigns'?signList(n[2]):n[2];return`<article class="card" id="n-${id}" hidden><h2>${n[1]}</h2>${MIX[id]||id==='order'?`<div class="tm"><button type="button" class="btn ghost" data-test></button>${LS_ID.has(id)?`<button type="button" class="btn ghost" data-les="${id}">Watch the lesson</button>`:''}<p class="lsub">Say each answer before you tap it.</p></div>`:''}<div class="nb">${body}</div>${MIX[id]?`<button type="button" class="btn" data-prac="${id}" style="margin-top:16px;width:100%">Quick check: 5 questions</button>`:''}<div class="nav2"><button type="button" class="btn ghost" data-rd="${id}"></button><button type="button" class="btn${MIX[id]?' ghost':''}" data-next="${id}"></button></div></article>`}).join('');
 const [LEARN,...MORE]=GROUPS;
 $('nlist').innerHTML='<h2>Study notes</h2><p style="margin:0 0 6px" id="nsum"></p><div id="nbar"></div><button type="button" class="btn" id="ncont"></button><div class="tiles">'+LEARN[2].map(id=>`<button type="button" class="ntile" data-n="${id}">${picArt(COVER[id])}<span>${NB[id][1]}</span></button>`).join('')+'</div>'+MORE.map(g=>`<details><summary>${g[1]}<span data-g="${g[0]}"></span></summary><div class="nin">${g[2].map(id=>`<button type="button" class="nrow" data-n="${id}"><i aria-hidden="true"></i><span>${NB[id][1]}</span></button>`).join('')}</div></details>`).join('');
 /* Test myself: hides the answers on the open note until each card is tapped */
@@ -1072,12 +1113,13 @@ function setRead(id,d){ST.n[id]={t:Date.now(),d:d?1:0};save()}
 function markNotes(){const r=NIDS.filter(isRead).length,u=NIDS.find(id=>!isRead(id));
  $('nsum').innerHTML=`<b>${r} of ${NIDS.length}</b> read`;$('nbar').innerHTML=pbar({ok:r,bad:0,new:NIDS.length-r});
  $('ncont').hidden=!u;if(u){$('ncont').textContent=(r?'Next: ':'Start: ')+NB[u][1];$('ncont').dataset.n=u}
- document.querySelectorAll('.nrow,.ntile').forEach(b=>{const d=isRead(b.dataset.n);b.classList.toggle('read',d);b.setAttribute('aria-label',NB[b.dataset.n][1]+(d?', read':', not read'))});
+ document.querySelectorAll('#nlist .nrow,#nlist .ntile').forEach(b=>{const d=isRead(b.dataset.n);b.classList.toggle('read',d);b.setAttribute('aria-label',NB[b.dataset.n][1]+(d?', read':', not read'))});
  for(const g of MORE){const ids=g[2];document.querySelector(`[data-g=${g[0]}]`).textContent=`${ids.filter(isRead).length} of ${ids.length} read`}
  if(NOTE){const d=isRead(NOTE),n=nextNote(NOTE),a=$('n-'+NOTE);const x=a.querySelector('[data-rd]');x.textContent='Mark as not read';x.hidden=!d;const b=a.querySelector('[data-next]');b.textContent=n?(d?'Next note':'Mark as read, next note'):d?'All notes':'Mark as read'}}
 $('nlist').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openNote(b.dataset.n);scrollTo(0,0)}});
 $('notes').addEventListener('click',e=>{const l=e.target.closest('a[href^="#n-"]'),rd=e.target.closest('[data-rd]'),nx=e.target.closest('[data-next]'),pr=e.target.closest('[data-prac]');
  if(pr){show('practice');quickCheck(pr.dataset.prac);scrollTo(0,0);return}
+ const le=e.target.closest('[data-les]');if(le){openLesson(le.dataset.les);show('lessons');return}
  if(e.target.closest('[data-test]')){setTest(!TEST);return}
  if(TEST){const r=e.target.closest('.rc');if(r){r.classList.toggle('shown');return}}
  if(l){e.preventDefault();const id=l.getAttribute('href').slice(3);if(NB[id]){openNote(id);scrollTo(0,0)}}
@@ -1092,9 +1134,229 @@ const SCAT=[['Priority','Who goes first',['prio','endprio','giveway','stop','pri
 const scard=k=>{const s=SIGNS[k];return`<div class="scard"><div class="pic">${signSVG(k)}</div><b>${s.en}</b><i>${s.nl}</i><p>${s.n}</p></div>`};
 $('sgrid').innerHTML=SCAT.map(c=>`<details class="note"><summary><span class="st">${c[0]} <span class="cnt">${c[2].length}</span></span><span class="tz">${c[1]}</span></summary><div class="nb"><div class="sgrid">${c[2].filter(k=>SIGNS[k]).map(scard).join('')}</div></div></details>`).join('');
 
+/* ---------- lessons ----------
+   Short animated explainers with a voice, then a rhyme. Everything is drawn here and read out by the
+   phone's own voice, so lessons work offline too.
+   A scene: h = headline, t = what is said, and one picture: clip (3D scene, cam top/above/driver),
+   pics (picture cards), bars, or zone (keep-clear distance). ask:2 freezes the clip at 2 seconds and gives thinking time; think:1 plays it all, then waits. */
+function route(pts,sp){const D=[0];for(let i=1;i<pts.length;i++)D.push(D[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ return drv(0,0,0,sp).map(([t,,d])=>{let i=1;while(i<D.length-1&&D[i]<d)i++;const u=(d-D[i-1])/(D[i]-D[i-1]),a=pts[i-1],b=pts[i];return[t,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]})}
+const bow=(cx,cy,R,a0,a1)=>Array.from({length:19},(_,i)=>{const a=(a0+(a1-a0)*i/18)*D2R;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+const goLeft=y=>[[1.75,y],...bow(-3.5,36.5,5.25,0,90),[-80,41.75]],goRight=y=>[[1.75,y],...bow(6.25,33.75,4.5,180,90),[80,38.25]];
+const YOU=(p,x)=>EGO(p,Object.assign({lb:'You'},x||{})),RC='#c0392b';
+const WAIT1=[[0,7],[1,7],[3.86,0]];
+const LC={
+ right:{L:'cross',J:40,T:6.6,E:YOU(drv(1.75,15,0,[...WAIT1,[4.5,0],[5.6,6],[7,7]])),A:[{k:'car',c:RC,lb:'1st',p:drv(26,41.75,-90,[[0,7]])}]},
+ tram:{L:'cross',J:40,rails:1,T:7,E:YOU(drv(1.75,15,0,[...WAIT1,[5.3,0],[6.4,6],[7,7]])),A:[{k:'tram',lb:'1st',p:drv(-38,40,90,[[0,11]])}]},
+ left:{L:'cross',J:40,cl:1,T:7,E:YOU(route(goLeft(16),[[0,7],[1.2,7],[4.23,0],[4.6,0],[5.5,6],[7,7]]),{ind:'l',it:[0,6.6]}),A:[{k:'car',c:RC,lb:'1st',p:drv(-1.75,70,180,[[0,9]])}]},
+ shark:{L:'cross',J:40,sharks:['S'],T:7,E:YOU(drv(1.75,14.5,0,[...WAIT1,[5.2,0],[6.4,6],[7,7]])),A:[{k:'car',c:RC,p:drv(-20,38.25,90,[[0,8]])},{k:'car',c:'#dddddd',p:drv(34,41.75,-90,[[0,8]])}]},
+ bikeR:{L:'cross',J:40,bike:1,T:7,E:YOU(route(goRight(12),[[0,8],[1.5,8],[4.6,0],[5,0],[6.2,5],[7,6]]),{ind:'r',it:[0,6.6]}),A:[{k:'bike',c:'#d13b6a',lb:'1st',p:drv(7.1,13,0,[[0,6]])}]},
+ rb:{L:'rb',J:32,T:7,zoom:1.35,E:YOU(route([[1.75,-5],[1.75,16],[2.6,19.4],...bow(0,32,10.3,-62,90)],[[0,7],[1.2,7],[4.6,0],[4.9,0],[6,6],[7,6]])),A:[{k:'car',c:RC,lb:'1st',p:arc(0,32,10.3,165,378,0,7)}]},
+ zebra:{L:'street',zebra:62,T:6.6,park:[10,17,24,80,87],E:YOU(drv(1.75,21,0,[[0,9],[1.5,9],[6,0]])),A:[{k:'ped',c:'#e07b00',p:drv(6.4,62,-90,[[0,0],[1.6,0],[1.7,1.7]])}]},
+ bus:{L:'street',stop:56,T:6,park:[10,17,24,31,80,87],E:YOU(drv(1.75,4,0,[[0,9],[1.5,9],[4.5,2],[7,3]])),A:[{k:'bus',hd:0,ind:'l',it:[.3,9],lb:'1st',p:drv(4.55,56,0,[[0,0],[2.6,0],[5,4],[7,6]],[[0,0],[2.8,0],[5.3,-2.8]])}]},
+ erf:{L:'street',nocl:1,T:6,park:[4,11,40,47],E:YOU(drv(1.75,6,0,[[0,4.2],[3,4.2],[6,1.2]])),A:[{k:'kid',c:'#e07b00',p:drv(-3,34,90,[[0,.9]])},{k:'ped',p:drv(-1,46,180,[[0,1.1]])}]},
+ pass:{L:'country',T:6.8,E:YOU(drv(1.5,0,0,[[0,20],[2,25],[7,25]],[[0,0],[.5,0],[2.1,-3],[4.5,-3],[6.1,0]]),{ind:'l',it:[0,2]}),A:[{k:'car',c:RC,p:drv(1.5,28,0,[[0,14]])}]},
+ zpass:{L:'street',zebra:62,T:6.6,park:[10,17,24,80,87],E:YOU(drv(1.75,22,0,[[0,8],[1.5,8],[5.5,0]])),A:[{k:'car',c:RC,b:[0,9],p:still(1.75,56.3)},{k:'ped',c:'#e07b00',p:drv(6.4,62,-90,[[0,1.5]])}]},
+ merge:{L:'mw',slip:1,T:6.8,E:YOU(drv(7.05,0,0,[[0,19],[3,25],[7,25]],[[0,0],[2.6,0],[5.2,-3.55]]),{ind:'l',it:[.8,5.4]}),A:[{k:'car',c:RC,p:drv(3.5,18,0,[[0,25]])},{k:'car',c:'#dddddd',p:drv(3.5,-32,0,[[0,25.5]])},{k:'truck',p:drv(0,20,0,[[0,23]])}]},
+ keepR:{L:'mw',T:6.6,E:YOU(drv(0,0,0,[[0,28]],[[0,0],[3.6,0],[5.6,3.5]]),{ind:'r',it:[3,5.6]}),A:[{k:'truck',p:drv(3.5,12,0,[[0,22]])}]},
+ gap:{L:'country',T:6.5,E:YOU(drv(1.5,0,0,[[0,13.5]])),A:[{k:'car',c:RC,p:drv(1.5,27,0,[[0,13.5]])}]},
+ blind:{L:'mw',mirror:'l',T:5.5,E:EGO(drv(0,0,0,[[0,27]])),A:[{k:'car',c:RC,p:drv(-3.5,-26,0,[[0,32]])}]},
+ door:CLIPS[10],now:CLIPS[0],might:CLIPS[1],none:CLIPS[12],aeb:CLIPS[2]
+};
+const LESSONS=[
+{id:'order',s:[
+ {h:'Four bosses',t:'When two things on the road disagree, one of them outranks the other. There are four levels. Learn them from the top down.',pics:[['#1','Officer'],['#2','Lights'],['#3','Signs'],['#4','Rules']]},
+ {h:'Officer beats lights',t:'A police officer or traffic controller beats everything. If the light is green and the officer says stop, you stop.',pics:[['police','Wins'],['greenl','Ignored']]},
+ {h:'Lights beat signs',t:'A working green light beats the give way sign underneath it. You can go.',pics:[['greenl','Wins'],['giveway','Ignored']]},
+ {h:'Lights off? Signs are back',t:'If the lights are off, or flashing amber, the signs and markings count again. So now you do have to give way.',pics:[['amber','Flashing amber'],['giveway','Counts again']]},
+ {h:'Nothing at all?',t:'No officer, no lights, no signs. Then the general rules apply, and the big one is that traffic from the right goes first.',clip:'right',cam:'top'}],
+ r:['An *officer* first, then the *lights*, then the *signs*,','then plain old *rules* when there\'s nothing, no lines.','When two of them argue, go up the queue:','the *higher* one on the list tells you what to do.']},
+{id:'priority',s:[
+ {h:'Who goes first?',t:'No signs, no lines, no lights. You both want to go straight on. Who goes first?',clip:'right',cam:'top',ask:2.1},
+ {h:'Right goes first',t:'The red car. It comes from your right. This is an equal junction, and cyclists and mopeds from the right go before you too.',clip:'right',cam:'top'},
+ {h:'And a tram from the left?',t:'Same junction, but now there is a tram coming from your left. Who goes first?',clip:'tram',cam:'top',ask:1.5},
+ {h:'The tram',t:'The tram. At an equal junction it goes first from any side. Only signs and lights can stop that.',clip:'tram',cam:'top'},
+ {h:'Turning left: you wait',t:'You turn left and someone comes straight at you. The one going straight on goes first, so wait in the junction and turn behind them.',clip:'left',cam:'top'},
+ {h:'Turning right: check the bike',t:'It works the same on your own side. A cyclist next to you who goes straight on goes before you, even on a separate cycle path.',clip:'bikeR',cam:'top'},
+ {h:'Shark teeth',t:'The white triangles point at you. Give way to traffic from the left and from the right.',clip:'shark',cam:'top'},
+ {h:'Roundabouts',t:'Most roundabouts have shark teeth where you enter, so traffic already on the roundabout goes first. No teeth and no signs? Then it is right goes first again, and that means the car entering.',clip:'rb',cam:'top'},
+ {h:'You\'re always last here',t:'Coming out of an exit, a car park or a home zone, reversing, turning round, pulling away or changing lanes. Everyone goes before you, pedestrians included when you leave an exit.',pics:[['erf','Out of an erf'],['#Exit','Uitrit'],['uturn','U-turn'],['merge','Changing lane']]}],
+ r:['No lines, no signs, no lights in sight:','give way to whatever comes from the *right*.','The *tram* is a bully, and that\'s allowed:','from left or right, it parts the crowd.','Turning, and they\'re going *straight*?','Then you\'re the one who has to *wait*.','Shark *teeth* pointing at your face:','stay put until you see a space.','Out of a car park, a drive or an *erf*:','everyone else goes first on this turf.']},
+{id:'speed',s:[
+ {h:'The speed ladder',t:'Five limits to know. Fifteen in a home zone. Fifty in town. Eighty outside town. A hundred on an autoweg. A hundred and thirty on the motorway.',pics:[['#15','Erf'],['#50','Town'],['#80','Outside'],['#100','Autoweg'],['#130','Motorway']]},
+ {h:'Erf: 15',t:'In a home zone the whole road belongs to people on foot. Fifteen kilometres an hour, and expect kids anywhere.',clip:'erf',cam:'above'},
+ {h:'The place-name sign starts 50',t:'The blue sign with the town name starts the fifty limit. The first houses do not. Many streets inside are thirty zones, but only where a sign says so.',pics:[['builtup','50 starts here'],['zone30','30 by sign']]},
+ {h:'Motorway: 130, but usually 100 by day',t:'On most motorways the limit is a hundred between six in the morning and seven in the evening. Follow the signs you see.',pics:[['motorway','Motorway'],['#100|06-19h','Daytime'],['#130|the rest','Unless signed']]},
+ {h:'Double the speed, four times the braking',t:'Go twice as fast and your braking distance is four times as long. That is why you must always be able to stop within the road you can see is clear.',bars:[['50 km/h',25,'x1'],['100 km/h',100,'x4']]}],
+ r:['*Fifteen* in the erf where the kids run about,','*fifty* in town, and *eighty* when you\'re out.','A *hundred* on the autoweg, simple and flat,','and motorways *130*, but hold on to that:','from *six* till *seven* at night,','a *hundred* there is usually right.']},
+{id:'overtake',s:[
+ {h:'Pass on the left',t:'Check your mirrors, look over your shoulder, indicate, pass on the left, then go back to the right.',clip:'pass',cam:'above'},
+ {h:'Four times you may pass on the right',t:'You may pass on the right when the car ahead is on the left and indicating left, when you pass a tram, at a roundabout, and when traffic is queuing.',pics:[['left','Turning left'],['tram','Tram'],['rb','Roundabout'],['queue','Queue']]},
+ {h:'A car has stopped at a zebra',t:'You come up behind it. Do you go round?',clip:'zpass',cam:'above',ask:5},
+ {h:'Never at a zebra',t:'No. It has stopped for someone you may not be able to see. Never overtake just before a zebra crossing or on it.',clip:'zpass',cam:'above'},
+ {h:'The no-overtaking sign',t:'This sign is about motor vehicles overtaking each other. You can still pass a cyclist.',pics:[['noovertake','Cars: no'],['cycle','Bike: yes']]}],
+ r:['Pass on the *left*, then get back in line.','The *right* is allowed in four cases, fine:','a *tram*, a *queue*, on a *roundabout*,','or they\'re turning *left* with their blinker out.','But at a *zebra*? Don\'t even try.','That car has stopped, and a person is why.']},
+{id:'parking',s:[
+ {h:'Stopping or parking?',t:'Letting someone out straight away, or loading, is stopping. Standing there any longer is parking.',pics:[['#Quick','Stopping'],['#Longer','Parking']]},
+ {h:'One stripe or two',t:'Count the stripes. One stripe means no parking, but a quick drop off is fine. Two stripes, a cross, means no stopping at all.',pics:[['nopark','No parking'],['nostop','No stopping']]},
+ {h:'Yellow lines work the same way',t:'A broken yellow line is the softer one, no parking. A solid yellow line is the strict one, no stopping.',pics:[['ybroken','No parking'],['ysolid','No stopping']]},
+ {h:'Junction: 5 metres',t:'Do not park within five metres of a junction.',zone:[5,'Junction','junction']},
+ {h:'Crossing: 5 metres',t:'Do not even stop within five metres of a crossing. A parked car there hides the person stepping out.',zone:[5,'Crossing','zebra']},
+ {h:'Bus stop: 12 metres',t:'At a bus stop, keep off the marked area. No markings? Then stay twelve metres from the sign. Quickly dropping off a passenger is allowed.',zone:[12,'Bus stop','bus']},
+ {h:'Blue zone',t:'Put your parking disc behind the windscreen and set it to the time you arrived. You may round up to the next half or whole hour.',pics:[['bluezone','Disc needed'],['#10:10','You arrive'],['#10:30','Set the disc']]}],
+ r:['*One* stripe: no parking, a drop-off is fine.','*Two* stripes: no stopping, not at this sign.','*Broken* yellow: don\'t park the car.','*Solid* yellow: don\'t stop where you are.','*Five* from a junction, *five* from a crossing,','*twelve* from the bus sign, or a fine\'s what it\'s costing.']},
+{id:'motorway',s:[
+ {h:'Joining',t:'Use the slip road to get up to their speed, pick a gap, then move in. You give way. They do not have to make room.',clip:'merge',cam:'above'},
+ {h:'Then keep right',t:'The left lanes are for overtaking. Once you are past, move back to the right.',clip:'keepR',cam:'above'},
+ {h:'Missed your exit?',t:'Then it is gone. Take the next one. No stopping, no turning and no reversing.',pics:[['uturn','Never'],['#Next','Take this exit']]},
+ {h:'Look up',t:'A red cross means the lane is closed. A white diagonal arrow means it is about to close, so move over. A green arrow or a number means it is open.',pics:[['redx','Closed'],['closing','Move over'],['green','Open']]},
+ {h:'Breaking down, in order',t:'Hazard lights on. Pull as far right as you can. Everyone gets out on the side away from traffic. Get behind the barrier. Only then do you phone.',pics:[['hazardl','1. Lights'],['#2|right','Far right'],['#3|out','Safe side'],['#4|behind','Barrier'],['#5|phone','Last']]}],
+ r:['Match their *speed* and pick your gap:','*you* give way, so no mishap.','Missed your *exit*? Carry on.','Don\'t reverse. That exit\'s gone.','Red *cross* above you: lane is shut.','Get out of it, no if or but.','Broken down? *Hazards*, pull right, get out,','behind the *barrier*, then ring about.']},
+{id:'users',s:[
+ {h:'Bikes and horses are drivers',t:'Cyclists and horse riders count as drivers. Coming from the right at an equal junction, they go before you.',pics:[['cycle','Cyclist'],['#Horse','Rider']]},
+ {h:'Your car door',t:'Look before you open your door. This is what it looks like from the other side.',clip:'door',cam:'driver'},
+ {h:'25 or 45',t:'A snorfiets goes twenty five. A bromfiets, a speed pedelec and a small brommobiel all go forty five.',pics:[['#25','Snorfiets'],['#45','Bromfiets'],['#45','Speed pedelec'],['#45','Brommobiel']]},
+ {h:'Let the bus out',t:'Inside a built-up area, when a bus at a stop indicates, you let it pull out.',clip:'bus',cam:'above'},
+ {h:'At a zebra',t:'Stop for anyone on the crossing or about to step on. Someone with a white cane gets priority everywhere, crossing or not.',clip:'zebra',cam:'above'},
+ {h:'If you hit a cyclist',t:'As the driver you usually pay at least half the damage. If the child is under fourteen, usually all of it.',pics:[['#50%|or more','Adults'],['#100%','Under 14']]}],
+ r:['*Snor* does 25, *brom* does 45,','both wear a helmet to stay alive.','Bikes and *horses* are drivers too:','if they\'re on the right, they go before you.','Bus wants *out* and you\'re in town?','Let it go and just slow down.','Hit a cyclist and you\'ll usually pay','at least *half*, whatever you say.']},
+{id:'markings',s:[
+ {h:'Solid or broken?',t:'Do not cross a solid line. If there are two lines, look at the one on your side. If yours is broken, you may cross.',pics:[['solid','Don\'t cross'],['mixed','Check your side']]},
+ {h:'Teeth or a bar?',t:'Shark teeth mean give way. A thick bar is a stop line, the place to stop when you have to.',pics:[['shark','Give way'],['stopline','Stop here']]},
+ {h:'Stay off',t:'Never drive on hatched areas. A bus lane is only for buses and trams. Lane arrows at a junction are binding, so choose your lane early.',pics:[['hatch','Stay off'],['buslane','Buses, trams'],['arrows','Binding']]},
+ {h:'Level crossing',t:'Red flashing means stop. White flashing means no train is coming. Only drive on if you can get right off the other side.',pics:[['xing','Red: stop'],['rail','Trains first']]},
+ {h:'Two limits at once?',t:'If you see more than one speed limit, the lowest one applies. A blue square with a number is only advice.',pics:[['speed30','The limit'],['advisory','Only advice']]},
+ {h:'Narrow road',t:'Red ring, and the red arrow is yours: you wait. Blue square, and the white arrow is yours: you go first.',pics:[['waitn','You wait'],['gon','You go']]}],
+ r:['*Solid* line? Then that\'s a wall.','*Broken* your side? Cross, that\'s all.','*Teeth* mean give way, a *bar* means stop here,','*hatching* is something you always stay clear.','At the crossing: *red* flash, stay back.','*White* flash: no train on the track.','More than one limit over your head?','Take the *lowest*, like I said.']},
+{id:'weather',s:[
+ {h:'Rear fog light: under 50 metres',t:'Only use it when fog or snow means you can see less than fifty metres. Never for rain, because it dazzles the driver behind.',pics:[['fog','Under 50 m'],['#Rain','Never']]},
+ {h:'Dip your high beam',t:'Dip it for anyone coming towards you, and when you are close behind someone.',pics:[['beam','Dip it']]},
+ {h:'Count two seconds',t:'Pick a tree or a sign. When the car in front passes it, say twenty one, twenty two. If you get there before you finish, you are too close.',clip:'gap',cam:'above'},
+ {h:'Wet road, double the braking',t:'On a wet road your braking distance roughly doubles. Leave more room.',bars:[['Dry road',50,'x1'],['Wet road',100,'x2']]},
+ {h:'Aquaplaning',t:'The tyres float on the water. Foot off the accelerator, keep the wheel straight, and no hard braking.',pics:[['slippery','Floating'],['#Foot|off','Accelerator'],['#Wheel|straight','Steering']]},
+ {h:'Bridges freeze first',t:'A bridge has cold air above it and below it, so it ices over before the rest of the road.',pics:[['#0°','Bridge first']]}],
+ r:['Rear fog light: *fifty* metres or less.','For *rain* it stays off, or you blind the rest.','*Two* seconds\' gap from the car in front,','and more in the wet, to be quite blunt.','A wet road *doubles* the distance you brake,','and *bridges* freeze first, for heaven\'s sake.','Aquaplaning? Foot *off*, wheel *straight*.','Stamp on the brakes and you\'re airborne freight.']},
+{id:'vehicle',s:[
+ {h:'1.35 metres',t:'Children shorter than one metre thirty five need an approved child seat or a booster.',bars:[['Under 1.35 m',70,'Seat'],['1.35 m and up',92,'Belt']]},
+ {h:'Baby in the front?',t:'A seat that faces backwards may only go in the front if the passenger airbag is off.',pics:[['#Airbag|off','First'],['#Baby|seat','Then']]},
+ {h:'1.6 millimetres',t:'That is the least tread your tyres may have. Below that they cannot push the water away.',pics:[['#1.6|mm','Minimum tread']]},
+ {h:'Red or orange light',t:'It works like a traffic light. Red on the dashboard means stop safely and switch off. Orange means get it checked.',pics:[['warnr','Stop now'],['warno','Get it checked']]},
+ {h:'Saving fuel',t:'Look ahead, keep a steady speed, shift up early, and roll out in gear. In gear with your foot off, the engine uses practically nothing.',pics:[['#Look|ahead','Steady'],['#Shift|early','Go up'],['#Roll|in gear','Foot off']]}],
+ r:['Under *1.35*, the kid needs a seat.','*1.6* of tread, or you slide down the street.','*Red* on the dash: stop, switch it off.','*Orange*: the garage can look at that cough.','Baby seat faces *backwards* up in the front?','Then the *airbag* is off. There. I\'ve been blunt.']},
+{id:'adas',s:[
+ {h:'It helps. You drive.',t:'Nearly every question about driver assistance comes down to this. The car helps, but you are responsible. Hands on the wheel, eyes on the road.',pics:[['#Car','Helps'],['#You','Drive']]},
+ {h:'W warns, A assists',t:'Look at the letters. L D W, the W is for warning, so it only warns you. L K A, the A is for assist, so it steers a little.',pics:[['#LDW','Warns'],['#LKA','Assists']]},
+ {h:'C cruises, B brakes',t:'A C C is adaptive cruise control. It keeps your speed and your distance. A E B is emergency braking. It brakes when a crash is close, but it cannot prevent every crash.',pics:[['#ACC','Cruises'],['#AEB','Brakes']]},
+ {h:'Brake yourself',t:'When the car ahead brakes hard, you brake. You do not wait to find out if the system does.',clip:'aeb',cam:'driver'},
+ {h:'Still look over your shoulder',t:'The mirror light can miss someone. Watch the left mirror. The red car drops out of it just as it gets next to you.',clip:'blind',cam:'driver'},
+ {h:'Car and road sign disagree?',t:'The sign wins. And remember that dirt, snow, heavy rain and low sun can all stop these systems working.',pics:[['speed30','This one wins'],['#Dirt','Blinds sensors']]}],
+ r:['*W* only warns, *A* gives a nudge,','but *you* are the driver, so you be the judge.','Dirt, snow and *sun* can make it go blind,','so look over your *shoulder* at what\'s behind.','Car says fifty, the board says *thirty*?','The *sign* wins. The camera\'s probably dirty.']},
+{id:'hazard',s:[
+ {h:'Three answers',t:'You always choose from three. Brake, let go of the accelerator, or do nothing.',pics:[['redl','Brake'],['amber','Release'],['greenl','Nothing']]},
+ {h:'Watch this one',t:'Quiet street, thirty kilometres an hour. Watch the right side. What would you do?',clip:'now',cam:'driver',think:1},
+ {h:'It\'s happening now: brake',t:'Brake. A ball rolls out, and a child comes after it. You have to act right now.',pics:[['redl','Now'],['kids','Child follows']]},
+ {h:'And this one?',t:'Fifty kilometres an hour, with a cyclist ahead. What would you do?',clip:'might',cam:'driver',think:1},
+ {h:'It might happen: release',t:'Release the accelerator. The cyclist signals and moves out. There is still room, but you want to be ready.',pics:[['amber','Might'],['cycle','Moving left']]},
+ {h:'Last one',t:'Eighty road, and you are doing seventy. What would you do?',clip:'none',cam:'driver',think:1},
+ {h:'Nothing changes: do nothing',t:'Nothing. There is plenty of space and everyone is in their own lane. Braking here would be the wrong answer.',pics:[['greenl','Nothing']]}],
+ r:['Happening *now*? Then you *brake*.','It *might*? *Lift* off, for safety\'s sake.','Nothing\'s changed? Then *nothing* it is.','Don\'t brake for fun, it\'s not that sort of quiz.']},
+{id:'rules',s:[
+ {h:'0.2, then 0.5',t:'For your first five years the alcohol limit is nought point two. After that it is nought point five.',pics:[['#0.2|5 years','Beginner'],['#0.5|after','Everyone else']]},
+ {h:'Yellow sticker',t:'A yellow sticker on your medicine means it can affect your driving. Read the leaflet before you get in.',pics:[['#Yellow|sticker','Can affect driving']]},
+ {h:'Phone',t:'You may not hold it while the car is moving, even at walking pace in a queue. Completely stopped, for example at a red light, you may. Hands free is legal.',pics:[['phone','Moving: no'],['redl','Stopped: yes']]},
+ {h:'Points work backwards here',t:'Points are bad. You get one for things like going more than thirty too fast, or forty on the motorway, tailgating above eighty, or causing a crash.',pics:[['#+30','Too fast'],['#+40','On motorways'],['#80+','Tailgating'],['#Crash','You caused it']]},
+ {h:'Two points',t:'At two points you hand in your licence and the C B R tests whether you can still drive.',pics:[['#2|points','Licence gone'],['#CBR','Driving test']]}],
+ r:['*Nought point two* for the first *five* years,','then *nought point five*. Go easy on the beers.','A *yellow* sticker on the pills in your hand:','it can affect driving, so read it as planned.','Phone in your hand? Only once you\'ve *stopped*.','Rolling at walking pace still gets you copped.','One point\'s a warning, at *two* you\'re done:','licence handed in, and the test\'s no fun.']},
+{id:'law',s:[
+ {h:'APK: 4, 6, 8',t:'A petrol or electric car has its A P K at four, six and eight years, then every year. A diesel starts at three, then every year.',pics:[['#4','Petrol'],['#6','Petrol'],['#8','Then yearly'],['#3','Diesel']]},
+ {h:'Trailers on a B licence',t:'Up to seven hundred and fifty kilos is always fine. A heavier trailer is fine if car and trailer together are at most three thousand five hundred.',pics:[['#750|kg','Always fine'],['#3,500|kg','Car + trailer']]},
+ {h:'Heavier than that',t:'Up to four thousand two hundred and fifty kilos together you need B plus. Above that you need B E.',pics:[['#4,250|kg','B+'],['#More','BE']]},
+ {h:'Loads',t:'A load may stick out one metre at the back. Lights and number plate must stay visible, and securing it is your job.',pics:[['#1 m','At the back'],['#Lights','Visible'],['#Tie|it down','Your job']]},
+ {h:'After a crash',t:'Stop. Never drive off, that is a crime. Hazard lights on. Anyone hurt, call one one two. Then fill in the accident form together.',pics:[['#Stay','First'],['hazardl','Lights'],['#112','If hurt'],['#Form','Together']]}],
+ r:['Petrol APK: *four*, *six*, *eight*,','then every year, so don\'t be late.','Diesel starts early, that one\'s at *three*,','then every year, unfortunately.','Trailer: *750* is fine as can be.','Over that? *3,500*, car and trailer, for B.','Crash? Then *stay*. If you run, it\'s a crime.','*112* if they\'re hurt, and the *form* takes some time.']},
+{id:'signs',title:'How to read any sign',cover:'stop',q:'sign',s:[
+ {h:'Shape and colour do the work',t:'You do not need to memorise every sign. The shape and the colour already tell you what kind of message it is.',pics:[['kids','Warning'],['speed30','Ban'],['cycle','Order'],['park','Information']]},
+ {h:'Red triangle: watch out',t:'A triangle pointing up is a warning. Something is coming. Slow down and look for it.',pics:[['bend','Bend'],['slippery','Slippery'],['queue','Queue']]},
+ {h:'Red ring: not allowed',t:'A round sign with a red ring forbids something, or sets a maximum.',pics:[['nocars','No cars'],['noovertake','No overtaking'],['speed30','Max 30']]},
+ {h:'Blue circle: you must',t:'A round blue sign is an order. This way, or this path.',pics:[['keepright','Pass right'],['rb','Go round'],['cycle','Bikes here']]},
+ {h:'Blue square: good to know',t:'A square or rectangular blue sign tells you what is here.',pics:[['park','Parking'],['zebra','Crossing'],['autoweg','Autoweg']]},
+ {h:'Two that break the pattern',t:'Give way and stop have their own shape so you can recognise them from behind, or covered in snow. The yellow diamond is the good news: you are on a priority road.',pics:[['giveway','Give way'],['stop','Full stop'],['prio','You go first']]}],
+ r:['*Triangle* up means look out, take care.','*Red ring* says no, so don\'t you dare.','*Blue circle* gives you an order: obey.','*Blue square* just tells you what\'s there today.','Triangle *upside down*? They go, you wait.','*Eight* sides is stop, and a full one, mate.']}
+];
+const LS_=Object.fromEntries(LESSONS.map(l=>[l.id,l])),lTitle=l=>l.title||NB[l.id][1],lSeen=id=>!!(ST.n['lesson'+id]&&ST.n['lesson'+id].d);
+/* key words in a rhyme: *word* */
+const rhyme=l=>l.r.map(x=>`<p>${esc(x).replace(/\*(.+?)\*/g,'<button type="button" class="kw" tabindex="-1">$1</button>')}</p>`).join('');
+const plain=l=>l.r.join(' ').replace(/\*/g,'').replace(/km\/h/g,'kilometres an hour');
+
+let LES=null,LI=0,LPLAY=false,LRAF=0,LRUN=0,LEND=false;
+let VOICE=LG('cbrB-voice')!=='0';const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+if(TTS){try{speechSynthesis.getVoices()}catch(e){}}
+function pickVoice(){const v=speechSynthesis.getVoices(),f=[/en[-_]IE/i,/en[-_]GB/i,/^en/i];for(const r of f){const m=v.filter(x=>r.test(x.lang));if(m.length)return m.find(x=>x.localService)||m[0]}return null}
+/* say something, then call done once. If the phone never reports the end, a timer does. */
+function say(text,done,run){const est=text.split(/\s+/).length/2.5*1000+900;let over=false,timer;const fin=()=>{if(over)return;over=true;clearTimeout(timer);if(run===LRUN)done()};
+ if(!VOICE||!TTS){timer=setTimeout(fin,est);return}
+ const u=new SpeechSynthesisUtterance(text),v=pickVoice();u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=.98;const t0=performance.now();
+ u.onend=fin;u.onerror=()=>{if(over)return;clearTimeout(timer);timer=setTimeout(fin,Math.max(0,est-(performance.now()-t0)))};
+ timer=setTimeout(fin,est*2+3000);say.u=u; // keep a reference, or Chrome can drop the end event
+ const go=()=>{if(run===LRUN)speechSynthesis.speak(u)};if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80)}else go()}
+function hush(){LRUN++;cancelAnimationFrame(LRAF);if(TTS)speechSynthesis.cancel()}
+function stopLesson(){hush();LPLAY=false;if(LES&&$('lplay'))lButtons()}
+
+/* 3D scene from a fixed high camera, or behind the car, with name tags */
+function lframe(g,s,t,W,H,cam,quiz){if(cam==='driver'){frame(g,s,t,W,H,'driver');return}build(s);const[x,y,hd]=at(s.E,t),f=[Math.sin(hd),Math.cos(hd)],vp={x:0,y:0,w:W,h:H},z=s.zoom||1;
+ const C=cam==='top'?camera(0,s.J-20.5*z,22*z,0,.86,66,vp):camera(x-f[0]*15,y-f[1]*15,10.5,hd,.5,72,vp);view(g,s,t,C,1);
+ g.textAlign='center';g.font='800 14px Overpass,Arial';for(const a of[s.E,...s.A]){if(!a.lb||(quiz&&a!==s.E)||(a.s!=null&&t<a.s))continue;const[ax,ay]=at(a,t),v=tc(C,ax,ay,a.k==='bus'||a.k==='tram'?4.4:2.9);if(v[1]<2)continue;const p=pj(C,v);if(p[0]<-20||p[0]>W+20||p[1]<12)continue;const w=g.measureText(a.lb).width+16;
+  g.fillStyle=a===s.E?'#1f4e9c':'#f6b500';g.beginPath();rrect(g,p[0]-w/2,p[1]-20,w,21,6);g.fill();g.fillStyle=a===s.E?'#fff':'#111';g.fillText(a.lb,p[0],p[1]-4.5)}g.textAlign='start'}
+/* car stops short of a keep-clear distance. 14 units = 1 metre */
+function zoneSVG([m,name,k]){const x1=k==='bus'?400:372,x0=x1-m*17,cx=x0-84;const road=`<rect width="480" height="300" fill="#8aa86a"/><rect y="70" width="480" height="150" fill="#585f66"/><rect y="220" width="480" height="26" fill="#bdb8ac"/><path d="M0 145H480" stroke="#f2f2ee" stroke-width="4" stroke-dasharray="26 22"/>`;
+ const obj=k==='junction'?`<rect x="372" y="0" width="108" height="300" fill="#585f66"/>`:k==='zebra'?[0,1,2,3,4,5].map(i=>`<rect x="372" y="${74+i*25}" width="80" height="14" fill="#fff"/>`).join(''):`<rect x="397" y="222" width="6" height="50" fill="#9aa3ab"/><rect x="376" y="196" width="48" height="34" rx="5" fill="#1f5fbf"/><rect x="386" y="203" width="28" height="19" rx="3" fill="#fff"/>`;
+ return`<svg viewBox="0 0 480 300" class="lz" aria-hidden="true">${road}${obj}<rect class="lzone" x="${x0}" y="160" width="${x1-x0}" height="60" fill="${RED}" opacity=".6"/><g class="lzcar"><rect x="${cx}" y="168" width="76" height="42" rx="10" fill="#1f4e9c"/><rect x="${cx+18}" y="173" width="36" height="32" rx="6" fill="#25303c"/></g><path d="M${x0} 242V262M${x1} 242V262M${x0} 252H${x1}" stroke="#111" stroke-width="3"/>${txt(m+' m',(x0+x1)/2,287,24,'#111')}${txt(name,k==='bus'?400:426,k==='bus'?186:44,18,'#fff')}</svg>`}
+
+function lButtons(){$('lplay').textContent=LPLAY?'Pause':LEND?'Replay':LI||$('lstage').dataset.on?'Play':'Play lesson';$('lprev').disabled=LEND?false:LI===0;$('lnext').disabled=LEND;$('lrhy').hidden=LEND;const v=$('lvoice');v.textContent=VOICE?'Voice on':'Voice off';v.setAttribute('aria-pressed',VOICE);v.hidden=!TTS;
+ document.querySelectorAll('#lsegs button').forEach((b,i)=>{b.classList.toggle('done',i<LI||LEND);b.classList.toggle('cur',i===LI&&!LEND)})}
+/* draw scene i. go: also play and speak it */
+function scene(i,go){hush();const run=LRUN,l=LES,s=l.s[i];LI=i;LEND=false;LPLAY=!!go;$('lrh').hidden=true;$('lbox').hidden=false;$('lh').textContent=s.h;$('lt').textContent=s.t;
+ const st=$('lstage'),secs=Math.max(2.4,s.t.split(/\s+/).length/2.5);st.className=go?'go':'';if(go)st.dataset.on=1;let min=1500;
+ if(s.clip){let cv=st.querySelector('canvas');if(!cv){st.innerHTML='<canvas></canvas><i class="lthink" hidden></i>';cv=st.firstChild;const d=window.devicePixelRatio||1,w=cv.clientWidth||360;cv.width=Math.round(w*d);cv.height=Math.round(w*.625*d);cv.getContext('2d').setTransform(cv.width/480,0,0,cv.height/300,0,0)}
+  st.querySelector('.lthink').hidden=true;const g=cv.getContext('2d'),c=LC[s.clip];lframe(g,c,0,480,300,s.cam,s.ask);
+  if(go){const T=s.ask||c.T;min=T*1000+700;const t0=performance.now()+400;const step=now=>{if(run!==LRUN)return;const t=clamp((now-t0)/1000,0,T);lframe(g,c,t,480,300,s.cam,s.ask);if(t<T)LRAF=requestAnimationFrame(step)};LRAF=requestAnimationFrame(step)}}
+ else if(s.pics)st.innerHTML=`<div class="lpics n${s.pics.length}">${s.pics.map(([p,c],k)=>`<div style="animation-delay:${(k*secs*.8/s.pics.length+.15).toFixed(2)}s">${picArt(p)}<b>${c}</b></div>`).join('')}</div>`;
+ else if(s.bars)st.innerHTML=`<div class="lbars">${s.bars.map(([n,w,v],k)=>`<div><span>${n}</span><i style="width:${w}%;animation-delay:${.4+k*1.1}s"><b>${v}</b></i></div>`).join('')}</div>`;
+ else if(s.zone)st.innerHTML=zoneSVG(s.zone);
+ lButtons();if(!go)return;
+ const t0=performance.now();say(s.t.replace(/km\/h/g,'kilometres an hour'),()=>{const wait=Math.max(350,min-(performance.now()-t0));setTimeout(()=>{if(run!==LRUN)return;const next=()=>{if(run===LRUN)LI+1<l.s.length?scene(LI+1,true):lessonEnd()};
+  if(s.ask||s.think){const b=st.querySelector('.lthink');b.hidden=false;setTimeout(next,3200)}else next()},wait)},run)}
+function lessonEnd(){hush();LPLAY=false;LEND=true;if(!lSeen(LES.id)){ST.n['lesson'+LES.id]={t:Date.now(),d:1};save()}$('lbox').hidden=true;$('lrh').hidden=false;lButtons();markLessons()}
+function hideWords(on){const v=$('lverse');v.classList.toggle('blank',on);v.querySelectorAll('.kw').forEach(b=>{b.classList.remove('up');b.tabIndex=on?0:-1;b.setAttribute('aria-label',on?'Hidden word, tap to show':b.textContent)});$('lhide').textContent=on?'Show all words':'Hide the key words'}
+function openLesson(id){hush();LPLAY=false;LES=LS_[id]||null;$('llist').hidden=!!LES;$('lone').hidden=!LES;if(!LES){markLessons();return}
+ const l=LES,q=l.q||l.id;$('lone').innerHTML=`<h2>${lTitle(l)}</h2><div id="lsegs">${l.s.map((s,i)=>`<button type="button" data-i="${i}" aria-label="Part ${i+1}: ${esc(s.h)}"></button>`).join('')}</div>
+ <div id="lbox"><div id="lstage"></div><h3 id="lh"></h3><p id="lt"></p></div>
+ <div id="lrh" hidden><h3>The rhyme</h3><div id="lverse">${rhyme(l)}</div><div class="tools"><button type="button" class="btn" id="lhide"></button>${TTS?'<button type="button" class="btn ghost" id="lread">Read it to me</button>':''}</div></div>
+ <div class="lctl"><button type="button" class="btn ghost" id="lprev" aria-label="Previous part">&lsaquo;</button><button type="button" class="btn" id="lplay"></button><button type="button" class="btn ghost" id="lnext" aria-label="Next part">&rsaquo;</button><button type="button" class="btn ghost" id="lvoice"></button></div>
+ <div class="nav2"><button type="button" class="btn ghost" id="lrhy">Go to the rhyme</button><button type="button" class="btn ghost" id="lquiz" data-q="${q}">Quick check: 5 questions</button></div>`;
+ $('lquiz').hidden=!Q.some(x=>x.t===q);hideWords(false);scene(0,false)}
+function markLessons(){const n=LESSONS.filter(l=>lSeen(l.id)).length;$('lsum').innerHTML=`<b>${n} of ${LESSONS.length}</b> watched`;document.querySelectorAll('#llist .ntile').forEach(b=>b.classList.toggle('read',lSeen(b.dataset.l)))}
+$('ltiles').innerHTML=LESSONS.map(l=>`<button type="button" class="ntile" data-l="${l.id}">${picArt(l.cover||COVER[l.id])}<span>${lTitle(l)}</span></button>`).join('');
+$('lall').innerHTML=LESSONS.map(l=>`<details class="sub"><summary>${lTitle(l)}</summary><div class="verse">${l.r.map(x=>`<p>${esc(x).replace(/\*(.+?)\*/g,'<b>$1</b>')}</p>`).join('')}</div></details>`).join('');
+$('llist').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){openLesson(b.dataset.l);scrollTo(0,0)}});
+$('lone').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
+ if(b.dataset.i!=null)scene(+b.dataset.i,LPLAY);
+ else if(id==='lplay'){if(LPLAY)stopLesson();else scene(LEND?0:LI,true)}
+ else if(id==='lprev')scene(LEND?LES.s.length-1:Math.max(0,LI-1),LPLAY);
+ else if(id==='lnext'){if(LI+1<LES.s.length)scene(LI+1,LPLAY);else lessonEnd()}
+ else if(id==='lvoice'){VOICE=!VOICE;LS('cbrB-voice',VOICE?'1':'0');if(LPLAY)scene(LI,true);else{hush();lButtons()}}
+ else if(id==='lrhy'){hush();LPLAY=false;LEND=true;$('lbox').hidden=true;$('lrh').hidden=false;lButtons()}
+ else if(id==='lhide')hideWords(!$('lverse').classList.contains('blank'));
+ else if(id==='lread'){hush();const v=VOICE;VOICE=true;say(plain(LES),()=>{},LRUN);VOICE=v}
+ else if(b.classList.contains('kw'))b.classList.toggle('up');
+ else if(id==='lquiz'){const q=b.dataset.q;stopLesson();show('practice');NB[q]?quickCheck(q):startPractice(q);scrollTo(0,0)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&LES)stopLesson()});
+addEventListener('pagehide',()=>{if(TTS)speechSynthesis.cancel()});
+openLesson(null);
+
 /* ---------- tabs ---------- */
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();if(v==='practice')fillTopics();window.scrollTo({top:0})}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);if(b.dataset.v==='practice'&&($('v-practice').classList.contains('on')||!P||P.over))toPicker();if(b.dataset.v==='notes')openNote(null);show(b.dataset.v)});
+function show(v){if(v!=='lessons')stopLesson();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();if(v==='practice')fillTopics();window.scrollTo({top:0})}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);if(b.dataset.v==='practice'&&($('v-practice').classList.contains('on')||!P||P.over))toPicker();if(b.dataset.v==='notes')openNote(null);if(b.dataset.v==='lessons')openLesson(null);show(b.dataset.v)});
 
 /* ---------- practice ---------- */
 const TG=[['Mixed',['all','weak']],['Pictures and clips',['clip','junction','sign','hazard']],['Rules',['priority','speed','overtake','parking','motorway','markings','users','weather','rules','vehicle','adas','law']],['Other',['exam']]];
@@ -1164,17 +1426,17 @@ function renderProg(){const was=new Set([...document.querySelectorAll('#prog det
  const weak=Object.keys(MIX).filter(k=>topicStat(k).lvl!=='good');const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
  $('prog').innerHTML=`<p class="tot"><b>${tot.done} of ${tot.all}</b> questions tried</p>${pbar(tot)}<p class="keyrow"><span><i class="ok"></i>${tot.ok} right last time</span><span><i class="bad"></i>${tot.bad} wrong last time</span><span><i class="new"></i>${tot.new} not tried</span></p><p style="margin:0 0 16px">Study notes: <b>${read} of ${ids.length}</b> read</p><div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at exam level and your last three mocks were 46+.':`${weak.length?`${Object.keys(MIX).length-weak.length} of ${Object.keys(MIX).length} exam topics are at exam level. `:''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p class="lsub">Tap a topic to see what you got wrong and practise it. Scores use your latest answer to each question.</p>${rows}<h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
  $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');startPractice(k,g.dataset.go||undefined)}else if(n){openNote(n.dataset.note);show('notes')}};
- $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[],n:{}};saveLocal();pushSync(true);fillTopics();markNotes();renderProg()}}}
+ $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[],n:{}};saveLocal();pushSync(true);fillTopics();markNotes();markLessons();renderProg()}}}
 /* ---------- back button ----------
    After each tap, if the screen changed, add it to the browser history. The phone's own back swipe then works too. */
-const here=()=>({v:document.querySelector('.view.on').id.slice(2),tab:document.querySelector('#tabs .on').dataset.v,r:$('v-practice').classList.contains('on')&&!$('pbox').hidden?(P?P.id:1):0,n:$('v-notes').classList.contains('on')?NOTE:null});
+const here=()=>({v:document.querySelector('.view.on').id.slice(2),tab:document.querySelector('#tabs .on').dataset.v,r:$('v-practice').classList.contains('on')&&!$('pbox').hidden?(P?P.id:1):0,n:$('v-notes').classList.contains('on')?NOTE:null,l:$('v-lessons').classList.contains('on')&&LES?LES.id:null});
 let tapY=0;history.scrollRestoration='manual';history.replaceState({...here(),d:0,y:0},'');
 document.addEventListener('click',()=>{tapY=scrollY},true);
-document.addEventListener('click',()=>{const h=here(),c=history.state||{d:0};if(h.v===c.v&&h.tab===c.tab&&h.r===c.r&&h.n===(c.n||null))return;history.replaceState({...c,y:tapY},'');history.pushState({...h,d:c.d+1,y:0},'');$('back').hidden=false});
+document.addEventListener('click',()=>{const h=here(),c=history.state||{d:0};if(h.v===c.v&&h.tab===c.tab&&h.r===c.r&&h.n===(c.n||null)&&h.l===(c.l||null))return;history.replaceState({...c,y:tapY},'');history.pushState({...h,d:c.d+1,y:0},'');$('back').hidden=false});
 $('back').onclick=()=>history.back();
 addEventListener('popstate',e=>{const c=e.state;if(!c||!c.v)return;cancelAnimationFrame(RAF);
  if(c.v==='practice'){if(c.r&&P&&P.id===c.r){inRound(true);if(!P.over)renderP()}else toPicker()}
- if(c.v==='notes')openNote(NB[c.n]?c.n:null);
+ if(c.v==='notes')openNote(NB[c.n]?c.n:null);if(c.v==='lessons')openLesson(c.l||null);
  show(c.v);if(c.v==='mock'&&M&&!M.done)renderM();
  const tab=c.v==='practice'&&!c.r?'practice':c.tab,tb=$('tabs');tb.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===tab;b.classList.toggle('on',on);if(on)tb.scrollLeft+=b.getBoundingClientRect().left-tb.getBoundingClientRect().left-14});
  $('back').hidden=!c.d;scrollTo(0,c.y||0)});
