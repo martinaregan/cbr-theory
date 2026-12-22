@@ -188,6 +188,9 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
 .tl button:hover{border-color:var(--blue)}
 .tl .tt{display:block;font-weight:700;font-size:17px;line-height:1.25}
 .tl .pbar{height:7px;margin:7px 0 5px}
+.tl button.full{display:flex;align-items:center;gap:10px;background:var(--okbg);border-color:var(--ok)}
+.tl .full .tt{flex:1}.tl .full .fd{flex:none;color:var(--ok);font-size:14px;font-weight:700}
+.tl .full::after{content:'✓';flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:var(--card);font:800 13px/22px Overpass,sans-serif;text-align:center}
 .mix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #pbox{scroll-margin-top:72px}
 </style>
@@ -1096,7 +1099,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* ---------- practice ---------- */
 const TG=[['Mixed',['all','weak']],['Pictures and clips',['clip','junction','sign','hazard']],['Rules',['priority','speed','overtake','parking','motorway','markings','users','weather','rules','vehicle','adas','law']],['Other',['exam']]];
 const counts=c=>c.done?`<span class="cts"><b class="ok">${c.ok} right</b><b class="bad">${c.bad} wrong</b><span>${c.new?c.new+' not tried':'all tried'}</span></span>`:`<span class="cts"><span>${c.all} questions, not started</span></span>`;
-const fillTopics=()=>{const bad=topicStat().bad;$('pick').innerHTML=`<h2>Pick a topic</h2><div class="mix"><button class="btn" data-t="all">Mix of everything</button><button class="btn ghost" data-t="weak">Weak spots${bad?` (${bad})`:''}</button></div>`+TG.slice(1).map(g=>`<h3>${g[0]}</h3><div class="tl">${g[1].filter(k=>TOPICS[k]).map(k=>{const c=topicStat(k);return`<button data-t="${k}"><span class="tt">${TOPICS[k]}</span>${pbar(c)}${counts(c)}</button>`}).join('')}</div>`).join('')};
+const fillTopics=()=>{const bad=topicStat().bad;$('pick').innerHTML=`<h2>Pick a topic</h2><div class="mix"><button class="btn" data-t="all">Mix of everything</button><button class="btn ghost" data-t="weak">Weak spots${bad?` (${bad})`:''}</button></div>`+TG.slice(1).map(g=>`<h3>${g[0]}</h3><div class="tl">${g[1].filter(k=>TOPICS[k]).map(k=>{const c=topicStat(k);/* every question right last time: shrink to one green row */if(c.all&&c.ok===c.all)return`<button class="full" data-t="${k}"><span class="tt">${TOPICS[k]}</span><span class="fd">All ${c.all} right</span></button>`;return`<button data-t="${k}"><span class="tt">${TOPICS[k]}</span>${pbar(c)}${counts(c)}</button>`}).join('')}</div>`).join('')};
 const inRound=on=>{$('pick').hidden=on;$('pbox').hidden=!on};
 const toPicker=()=>{cancelAnimationFrame(RAF);fillTopics();inRound(false)};
 fillTopics();
