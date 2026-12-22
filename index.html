@@ -84,7 +84,26 @@ main{padding:22px 0 60px}
 .nrow i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);font:800 13px/18px Overpass,sans-serif;text-align:center}
 .nrow.read i{background:var(--ok);border-color:var(--ok);color:var(--card)}.nrow.read i::before{content:'✓'}
 #nlist .nin{padding-bottom:8px}#nlist .btn{margin-bottom:16px}
-#notes .nb{padding:0}#notes .tz{margin:-6px 0 12px}
+#notes .nb{padding:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.ntile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:16px 10px 12px;font-weight:700;line-height:1.2;text-align:center}
+.ntile:hover{border-color:var(--blue)}.ntile.read{border-color:var(--ok);background:var(--okbg)}
+.ntile.read::after{content:'✓';position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:var(--card);font:800 13px/22px Overpass,sans-serif}
+.cp{flex:none;width:68px;height:68px}
+.cp.num{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--blue);color:#fff;line-height:1.05;text-align:center}
+.cp.num b{font-size:24px;font-weight:800}.cp.num b.sm{font-size:16px}.cp.num span{font-size:12px;font-weight:600}
+.rc{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.rc:first-child{border-top:0}.rc>div:last-child{flex:1}
+.rc b{font-size:17px;line-height:1.25}.rc>div>b{display:block}.rc .ct b{font-size:inherit}.rc .ct{margin:3px 0 0}.rc .ct:empty{display:none}
+.rc ul,.rc ol{margin:4px 0 0;padding-left:1.2em}
+.rc:not(.wide):has(.ct:empty){align-items:center}
+.rc.wide{flex-direction:column;align-items:stretch}.jd{width:min(100%,230px);margin:0 auto}.jd svg{border-radius:12px}
+#notes .key{margin:0 0 6px}
+.tm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:12px}.tm p{margin:0;display:none}.test .tm p{display:block}
+.peek{display:none;border:2px dashed var(--line);border-radius:8px;background:none;color:var(--mut);font-weight:600;padding:9px 14px;margin-top:6px;min-height:44px;width:100%;text-align:left}
+.test .rc{cursor:pointer}.test .rc:not(.shown) .ct{display:none}.test .rc:not(.shown) .peek{display:block}
+.test .rc:not(.shown) .cp.num>*{display:none}.test .rc:not(.shown) .cp.num::after{content:'?';font-size:30px;font-weight:800}#notes details.sub>summary{font-size:18px}
+#n-y2027 .gl td,#n-syllabus .gl td{display:block;width:auto;padding:0 0 12px}#n-y2027 .gl td:first-child,#n-syllabus .gl td:first-child{border:0;padding:12px 0 2px}
 @media (max-width:560px){header .wrap{gap:12px;padding-top:12px;padding-bottom:12px}header p,.facts{display:none}.hsign{width:40px;height:40px}header h1{font-size:22px}}
 .key{background:var(--blue2);border-left:5px solid var(--blue);padding:10px 14px;border-radius:6px;margin:.8em 0}
 .warn{border-left-color:var(--red)}
@@ -451,7 +470,7 @@ function mountClip(root,it){cancelAnimationFrame(RAF);const box=root.querySelect
  const done=()=>{it.played=true;box.classList.remove('playing');if(opts)opts.classList.remove('wait')};
  const play=()=>{cancelAnimationFrame(RAF);const t0=performance.now();box.classList.add('playing');const step=now=>{const t=(now-t0)/1000;if(t>=s.T){draw(s.T);done();return}draw(t);RAF=requestAnimationFrame(step)};RAF=requestAnimationFrame(step)};
  box.querySelector('.replay').onclick=play;
- if(above){above.hidden=!(root.id==='pbox'&&it.ans!==null);above.onclick=()=>{mode=mode==='driver'?'above':'driver';above.textContent=mode==='driver'?'View from above':'Driver\'s view';play()}}
+ if(above){above.hidden=root.id!=='pbox';above.onclick=()=>{mode=mode==='driver'?'above':'driver';above.textContent=mode==='driver'?'View from above':'Driver\'s view';play()}}
  if(it.played){draw(s.T);done()}else{if(opts)opts.classList.add('wait');play()}}
 
 /* the 16 clips */
@@ -762,15 +781,7 @@ const isRight=(it)=>{const q=it.q;if(q.m)return Array.isArray(it.ans)&&it.ans.le
 
 /* ---------- notes ---------- */
 const NOTES=[
-['exam','The exam in 2026',`<div class="key">One exam, <b>50 questions, 30 minutes, 44 correct to pass</b> (max 6 wrong). Two extra unscored test questions are mixed in. You can skip, flag and go back. The old separate parts and the photo hazard section were scrapped on 7 April 2025. Hazard spotting now comes as short animations: a traffic scene plays from the driver's seat, then you say what happens next or what you should do. You can replay it.</div>
-<h3>Price, language, booking and other facts</h3><ul><li><b>English is offered at every CBR centre.</b> €57.00 in 2026 (Dutch is €50.50). Extra time (45 min) costs €70.50 in English.</li>
-<li><b>Since 1 April 2026</b> the exam also covers driver assistance systems (ADAS): adaptive cruise control, lane keep assist, lane departure warning, emergency braking, blind spot warning and parking cameras. A lot of older practice material doesn't have these yet.</li>
-<li><b>From 1 January 2027</b> the exam costs €52.20, and the English surcharge is €6.80, so €59.00 in English. Extra time adds €14.00.</li>
-<li>Since autumn 2026 every CBR centre uses a new exam system (CAS): a new screen layout, you sign in with an afnamecode and pick your own seat. The questions and difficulty did not change.</li>
-<li>Book in Mijn CBR with DigiD (or through a driving school). Bring a valid passport or ID card (details must match your BRP registration) and your reservation number. Arrive 15 minutes early.</li>
-<li>Pass result is valid for 1.5 years. The practical test has to be passed within that time.</li>
-<li>Only about 40% passed the theory exam in 2025. Most people fail on priority rules and tricky wording, not on obscure facts.</li></ul>
-<h3>About the clips</h3><div class="key warn">The <b>Clips</b> tab has animated traffic scenes that play, then ask a question, like the real exam. Mine are drawn from above; the CBR's are filmed from the driver's seat, so the skill is the same but the view is different.</div>`],
+['exam','The exam in 2026'],
 ['plan','A plan that fits a full-time job',`<div class="plan"><div><b>Week 1: rules</b>Read one section of these notes a day, then do that topic in Practice until you get 9 out of 10.</div><div><b>Week 2: priority</b>Junction diagrams and priority every day. These carry the most marks and the most traps. Signs on the side.</div><div><b>Week 3: exam mode</b>One mock a day. Redo your weak spots after each one. Book when you hit 46+ three times in a row.</div></div><p style="margin-bottom:0">20 to 30 minutes a day beats one long Sunday session.</p>`],
 ['syllabus','The full syllabus: the CBR\'s nine subjects',`<p>The CBR groups everything it can ask into nine subjects. The 2025 change merged the exam into one part but kept the content. Here is each subject and where to find it in this trainer.</p><table class="gl"><tr><td>1. Gevaarherkenning<br><span style="font-weight:400;color:var(--mut)">hazard perception</span></td><td>Spotting danger: brake, ease off or do nothing. Now in animations. <b>Clips tab</b>, <b>Notes:</b> Hazard spotting. <b>Practice:</b> Hazard spotting.</td></tr><tr><td>2. Gebruik van de weg<br><span style="font-weight:400;color:var(--mut)">using the road</span></td><td>Road position, keeping right, overtaking, speed, stopping and parking. <b>Notes:</b> Speed limits, Overtaking, Stopping and parking.</td></tr><tr><td>3. Voorrang en voor laten gaan<br><span style="font-weight:400;color:var(--mut)">priority</span></td><td>Junctions, turning, pedestrians, trams, special manoeuvres. <b>Notes:</b> Priority. <b>Practice:</b> Priority rules, Junction diagrams.</td></tr><tr><td>4. Bijzondere wegen, weggedeelten, weggebruikers en manoeuvres<br><span style="font-weight:400;color:var(--mut)">special roads, road users, manoeuvres</span></td><td>Motorways, autowegen, home zones, tunnels, level crossings, roundabouts, convoys, mopeds, speed pedelecs, riders, trams. <b>Notes:</b> Motorways, Other road users, Markings and lights.</td></tr><tr><td>5. Veilig rijden met het voertuig en reageren in noodsituaties<br><span style="font-weight:400;color:var(--mut)">safe driving and emergencies</span></td><td>Lights, signalling, seat and belts, breakdowns, tunnel emergencies, accidents. <b>Notes:</b> Lights and weather, Car and safety, Law and accidents.</td></tr><tr><td>6. Verkeerstekens en aanwijzingen<br><span style="font-weight:400;color:var(--mut)">signs and instructions</span></td><td>All signs, traffic lights, lane signals, markings, police and traffic controllers. <b>Signs tab</b>, <b>Notes:</b> Full sign list, Markings and lights.</td></tr><tr><td>7. Verantwoorde verkeersdeelname en milieubewust rijden<br><span style="font-weight:400;color:var(--mut)">responsible and eco driving</span></td><td>Alcohol, drugs, medicines, phone, tiredness, fuel-saving driving, environmental zones. <b>Notes:</b> Alcohol and phone, Car and safety, Law.</td></tr><tr><td>8. Wetgeving<br><span style="font-weight:400;color:var(--mut)">law</span></td><td>Beginner licence, documents, insurance, APK, trailers, loads, liability. <b>Notes:</b> Alcohol and beginner licence, Law.</td></tr><tr><td>9. Voertuigkennis<br><span style="font-weight:400;color:var(--mut)">vehicle knowledge</span></td><td>Loads, lights, dashboard warnings, mirrors, tyres, and since April 2026 driver assistance systems. <b>Notes:</b> Car and safety, ADAS.</td></tr></table>`],
 ['y2027','2027: what changes and what does not',`<div class="key">Nothing announced so far changes the exam itself in 2027: still 50 questions, 30 minutes, 44 to pass, same content. Only the price goes up.</div><table class="gl">
@@ -780,42 +791,20 @@ const NOTES=[
 <tr><td>EU driving licence rules</td><td>Digital licence and a beginner period of at least 2 years across the EU. The Netherlands has until November 2029 to apply them, and already has a stricter 5-year beginner period. Nothing changes for you in 2027.</td></tr>
 <tr><td>Heavier vans on a B licence</td><td>Already allowed: after at least 2 years with B, you may drive an electric or other alternative-fuel van or camper up to 4,250 kg, without a trailer.</td></tr>
 <tr><td>New cars</td><td>Euro 7 emission rules for all new cars from 29 November 2027. Not exam material.</td></tr></table><p>Rules only reach the exam once they are law. Check this page again just before you book; I will keep it updated if you ask.</p>`],
-['order','Who you obey, in order',`<ol><li>Police and traffic controllers</li><li>Traffic lights</li><li>Signs and road markings</li><li>The general traffic rules</li></ol><p>So a green light beats a give-way sign under it, and the signs only count when the lights are off or flashing amber. Flashing amber means "dangerous spot, take care".</p>`],
-['priority','Priority (voorrang)',`<h3>Junctions without signs</h3><ul><li><b>Equal junction</b> (no signs, lines or lights): traffic from the right goes first. That includes cyclists and moped riders.</li>
-<li><b>Trams</b> go first at equal junctions, even from the left. Signs and lights still beat this.</li>
-<li><b>Unpaved road</b> gives way to paved, both directions.</li>
-<li><b>Exits and home zones:</b> coming out of an uitrit, car park or erf, you give way to everyone, pedestrians included.</li>
-<li><b>Special manoeuvres</b> (pulling away, reversing, U-turn, merging, changing lanes): everyone else goes first.</li>
-<li><b>Turning:</b> give way to traffic going straight on, including cyclists alongside you. Left-turners also give way to oncoming right-turners.</li>
-</ul><h3>Signs and markings</h3><ul><li><b>Shark teeth / give-way triangle:</b> give way left and right. <b>STOP:</b> full stop every time.</li>
-<li><b>Priority road</b> (yellow diamond): side roads give way until the end sign. <b>Triangle with thick bar:</b> priority at the next junction only.</li>
-</ul><h3>Roundabouts, buses, emergencies, pedestrians</h3><ul><li><b>Roundabouts:</b> most have shark teeth at the entries, so traffic on the roundabout goes first. No signs at all = traffic from the right, so the car entering goes first.</li>
-<li><b>Buses</b> pulling away from a stop inside built-up areas, indicating: let them out.</li>
-<li><b>Blue lights and siren:</b> make room safely.</li>
-<li><b>Zebra crossing:</b> give way to anyone on it or about to step on. Also give way to people with a white cane anywhere.</li>
-<li><b>Level crossing:</b> only drive on if you can get all the way off.</li></ul>`],
-['speed','Speed limits',`<table class="gl"><tr><td>Built-up area</td><td>50 (blue place-name sign marks the start). Lots of 30 zones, most of Amsterdam is 30 by sign.</td></tr><tr><td>Home zone (erf)</td><td>15</td></tr><tr><td>Outside built-up area</td><td>80</td></tr><tr><td>Autoweg</td><td>100</td></tr><tr><td>Motorway</td><td>130 standard, but most stretches have 100 between 06:00 and 19:00 (sign with "6-19h"). A few stretches went back to 130 all day in 2025. Always follow the signs.</td></tr></table>
-<p>You must always be able to stop within the distance you can see is clear. Motorways are only for vehicles that can and may do at least 60 km/h.</p>`],
-['overtake','Overtaking',`<ul><li>Overtake on the left.</li><li>On the right is allowed when: the vehicle ahead has moved left and is indicating left; you are overtaking a tram; on and just before roundabouts; traffic is queuing.</li><li>Otherwise keep right as much as possible.</li><li>Never overtake just before or on a zebra crossing.</li><li>No-overtaking sign: motor vehicles may not overtake each other. A cyclist you can still pass.</li></ul>`],
-['parking','Stopping and parking',`<div class="key"><b>Stopping</b> (stilstaan) = standing still. <b>Parking</b> = standing still longer than needed to let people in or out straight away or to load and unload goods.</div>
-<h3>No stopping</h3><ul><li>On a junction or level crossing</li><li>On a cycle lane, or the road next to one</li><li>On a crossing or within 5 m of it</li><li>In a tunnel</li><li>At a bus stop: within the markings, or within 12 m of the sign if there are none (quick passenger drop-off is fine)</li><li>On the road next to a bus lane</li><li>Along a solid yellow line</li><li>On a motorway or autoweg carriageway; hard shoulder only in emergencies</li></ul>
-<h3>No parking</h3><ul><li>Within 5 m of a junction</li><li>In front of an entrance or exit</li><li>Outside built-up areas, on the carriageway of a priority road</li><li>Along a broken yellow line</li><li>In a loading bay, or a permit space without the permit</li><li>Double parking</li><li>In a home zone, anywhere except marked spaces</li></ul>
-<h3>Blue zone (parking disc)</h3><p><b>Blue zone:</b> parking disc behind the windscreen, set to your arrival time. You may round up to the next half or whole hour. Max time is on the sign, often 2 hours.</p>`],
-['motorway','Motorways',`<ul><li>No reversing, turning or stopping. Missed your exit? Take the next one.</li><li>Slip road: match speed, merge into a gap. You give way.</li><li>Red cross over a lane = closed. Green arrow or a number over a rush-hour lane = open.</li><li>Keep right unless overtaking.</li><li>3+ lanes: lorries and anything over 7 m only in the two right lanes.</li><li>Breakdown: hazard lights, as far right as you can, everyone out on the side away from traffic, behind the barrier, then call for help.</li></ul>`],
-['weather','Lights and weather',`<ul><li>Rear fog light only when fog or snow cuts visibility below 50 m. Never just for rain.</li><li>Dip your high beam for oncoming traffic and when close behind someone.</li><li>Keep at least 2 seconds behind; more in rain, fog or ice. Braking distance on a wet road is roughly double.</li><li>Aquaplaning: off the accelerator, wheel straight, no hard braking.</li><li>Bridges freeze first.</li><li>Parked at night outside built-up areas on the road: parking lights on.</li></ul>`],
-['rules','Alcohol, phone, beginner licence',`<table class="gl"><tr><td>Alcohol, beginner (first 5 years)</td><td>0.2 per mille (88 µg/l breath)</td></tr><tr><td>Alcohol, after that</td><td>0.5 per mille (220 µg/l breath)</td></tr><tr><td>Phone</td><td>You may not hold a phone, tablet or media player while driving, even at a red light. Hands-free is legal.</td></tr><tr><td>Beginner period</td><td>5 years from getting your licence (longer only in some cases where someone got a moped licence before 18)</td></tr><tr><td>Beginner penalty points</td><td>Over 30 km/h too fast (40 on motorways), tailgating above 80 km/h, causing danger or obstruction, causing a crash. Two points: licence handed in and a CBR driving ability test.</td></tr><tr><td>Medicines</td><td>A yellow sticker means it can affect your driving.</td></tr></table>`],
-['vehicle','Car and safety',`<ul><li>Everyone belts up. Children under 1.35 m need an approved child seat or booster.</li><li>Rear-facing baby seat in front only with the passenger airbag off.</li><li>Tyre tread at least 1.6 mm.</li><li>Red warning light: stop safely and switch off. Orange: get it checked.</li><li>Fuel saving: look ahead, shift up early, steady speed, roll out in gear (uses practically no fuel), correct tyre pressure, no roof box when not needed.</li><li>Headrest roughly level with the top of your head.</li></ul>`],
-['adas','Driver assistance (ADAS)',`<div class="key">The one idea behind every ADAS question: the system helps, <b>you</b> drive. Hands on the wheel, eyes on the road, same following distance, same checks.</div><table class="gl"><tr><td>ACC (adaptive cruise control)</td><td>Keeps a set speed and distance. You still brake when needed.</td></tr><tr><td>Lane departure warning</td><td>Only warns when you drift.</td></tr><tr><td>Lane keep assist</td><td>Steers gently back. Needs clear lines.</td></tr><tr><td>Emergency braking (AEB)</td><td>Brakes if a crash is close. Can't prevent every crash.</td></tr><tr><td>Blind spot warning</td><td>Light in the mirror. Still look over your shoulder.</td></tr><tr><td>Cameras (rear, 360)</td><td>Have blind spots and get dirty. Still look around.</td></tr></table><p>Dirt, snow, heavy rain and low sun can make systems switch off or misread. A speed shown by the car never beats the actual sign.</p>`],
-['hazard','Hazard spotting',`<ul><li><b>Brake:</b> you need to act right now or you'll hit something or have to slow down a lot (car braking right ahead, ball rolling out, pedestrian stepping onto a zebra).</li><li><b>Release the accelerator:</b> something might happen and you want to be ready (child near the kerb, car waiting to pull out, slippery bend).</li><li><b>Do nothing:</b> no hazard needs a change.</li></ul><p>In the animations: watch the whole scene, including the edges, name the hazard before you read the options, and link it to a rule (who has priority here?).</p>`],
-['markings','Markings, lights and signals',`<h3>Road markings</h3><ul><li><b>Solid line</b> in the road: don't cross it. Solid next to broken: you may cross from the broken side.</li><li><b>Hatched areas</b> and the pointed areas where lanes split: don't drive on them.</li><li><b>Lane arrows</b> at a junction are binding. Get in the right lane early.</li><li><b>Shark teeth:</b> give way. <b>Stop line:</b> stop here when you have to stop.</li><li><b>BUS</b> lane: buses and trams only.</li><li><b>Yellow lines</b> by the kerb: broken = no parking, solid = no stopping.</li></ul>
-<h3>Lights and signals</h3><ul><li>Amber: stop, unless you are too close to stop safely. Flashing amber: take care.</li><li>An arrow in a light: that light only applies to that direction.</li><li>Sub-sign "rechtsaf voor (brom)fietsers vrij": cyclists may turn right on red, giving way.</li><li>Level crossing: <b>red flashing = stop</b>, white flashing = no train coming.</li><li>Overhead motorway signs: red cross = lane closed, white diagonal arrow = lane about to close, green arrow or a speed = open. A speed shown there is a legal limit.</li><li>Several limits at once: the lowest applies. An advisory speed (blue square with a number) is only advice.</li><li>Police "STOP POLITIE", a red lamp, or a school crossing patrol's stop sign: stop.</li><li>Narrowing: round sign with red arrow for you = wait for oncoming traffic. Blue square with white arrow for you = you go first.</li></ul>
-<h3>Tunnels</h3><p>No stopping in tunnels. If there is a fire or crash: hazard lights, engine off, key left in, walk to the nearest emergency exit.</p>`],
-['users','Other road users',`<table class="gl"><tr><td>Cyclists</td><td>Count as drivers, so priority from the right applies. Check for them before turning and before opening your door.</td></tr><tr><td>Snorfiets</td><td>Max 25 km/h, may use cycle paths, helmet required since 2023.</td></tr><tr><td>Bromfiets / speed pedelec</td><td>Max 45 km/h. A speed pedelec is legally a moped: helmet, insurance, moped licence, and it stays off ordinary cycle paths (cycle/moped path or road).</td></tr><tr><td>Brommobiel (microcar)</td><td>Max 45 km/h, uses the road, no motorways.</td></tr><tr><td>Horse riders</td><td>Count as drivers. From the right at an equal junction, they go first.</td></tr><tr><td>Trams and buses</td><td>Trams go first at equal junctions. Passing a stopped tram or bus, let passengers get on and off. Let buses pull out inside built-up areas.</td></tr><tr><td>Convoys</td><td>Never cut through a military convoy or funeral procession.</td></tr><tr><td>Tractors and slow vehicles</td><td>Not on motorways (60 km/h rule). Expect them on country roads, overtake only with plenty of view.</td></tr><tr><td>Pedestrians</td><td>Give way on zebra crossings and to people with a white cane. In a home zone they can use the whole road.</td></tr></table><p>If you hit a cyclist or pedestrian, as the driver you usually pay at least half their damage, and all of it for children under 14.</p>`],
-['law','Law, documents, trailers, accidents',`<h3>Documents and insurance</h3><ul><li>Carry your driving licence and show it if the police ask.</li><li>Third-party insurance (WA) is compulsory.</li><li>APK (MOT): petrol or electric at 4, 6 and 8 years, then yearly. Diesel or LPG at 3 years, then yearly.</li><li>If nobody knows who was driving, the registered keeper gets the fine.</li></ul>
-<h3>Trailers with a B licence</h3><ul><li>Trailer up to 750 kg (maximum mass): always fine.</li><li>Heavier trailer: fine if car plus trailer together are at most 3,500 kg.</li><li>Up to 4,250 kg combined: B+ (code 96). Heavier: BE.</li><li>Speed with a trailer: 90 on motorways, 80 outside built-up areas, 50 inside.</li></ul>
-<h3>Loads</h3><ul><li>May stick out max 1 m behind the car.</li><li>Divisible loads may not stick out at the front; one-piece loads up to 1 m at the front.</li><li>Lights and number plate must stay visible. Secure the load: that's on you.</li></ul>
-<h3>Accidents</h3><ul><li>Never drive off, even with damage only. Leaving is a criminal offence.</li><li>Make the scene safe (hazard lights), call 112 if anyone is hurt, don't move injured people unless they're in danger.</li><li>Swap details and fill in the European accident form (schadeformulier).</li></ul>
-<h3>Environmental zones</h3><p>Zero-emission zones are for vans and lorries, not cars. Some cities (Amsterdam among them) have a milieuzone that bans older diesel cars. The entry sign shows which vehicles and emission classes may not go in. A new version of this sign arrived in 2026.</p>`],
+['order','Who you obey, in order'],
+['priority','Priority (voorrang)'],
+['speed','Speed limits'],
+['overtake','Overtaking'],
+['parking','Stopping and parking'],
+['motorway','Motorways'],
+['weather','Lights and weather'],
+['rules','Alcohol, phone, beginner licence'],
+['vehicle','Car and safety'],
+['adas','Driver assistance (ADAS)'],
+['hazard','Hazard spotting'],
+['markings','Markings, lights and signals'],
+['users','Other road users'],
+['law','Law, documents, trailers, accidents'],
 ['allsigns','Full official sign list (RVV)',`<p>Every sign group in the Dutch rules, with what each means. Shapes tell you the type: <b>red ring</b> = ban or limit, <b>blue round</b> = instruction you must follow, <b>red triangle</b> = warning, <b>blue square or rectangle</b> = information or road type.</p><table class="gl">
 <tr><td>A: speed</td><td>A1 max speed · A2 end of max speed · A3 max speed on an electronic overhead sign · A4 advisory speed · A5 end of advisory speed</td></tr>
 <tr><td>B: priority</td><td>B1 priority road · B2 end of priority road · B3 priority at next junction · B4/B5 priority at junction with side road left/right · B6 give way · B7 stop and give way</td></tr>
@@ -830,34 +819,270 @@ const NOTES=[
 <tr><td>L: information</td><td>L1 headroom · L2 pedestrian crossing · L3 bus or tram stop · L4 get in lane · L5 lane ends · L6 split · L7 number of lanes · L8/L9 dead end · L10 measure ahead in that direction · L11/L12 sign applies to the lanes shown · L13 tunnel · L14 emergency bay · L15 emergency bay with phone and extinguisher · L16 emergency phone · L17 fire extinguisher · L18 both · L19 nearest emergency exit · L20/L21 passing bay right/left</td></tr></table>`],
 ['words','Dutch words you will see on signs',`<table class="gl"><tr><td>uitgezonderd</td><td>except</td></tr><tr><td>bestemmingsverkeer</td><td>access only</td></tr><tr><td>einde</td><td>end</td></tr><tr><td>werk in uitvoering</td><td>road works</td></tr><tr><td>omleiding</td><td>diversion</td></tr><tr><td>afrit / oprit</td><td>exit / slip road</td></tr><tr><td>file</td><td>traffic jam</td></tr><tr><td>vluchtstrook</td><td>hard shoulder</td></tr><tr><td>spitsstrook</td><td>rush-hour lane</td></tr><tr><td>fietsstrook / fietspad</td><td>cycle lane / cycle path</td></tr><tr><td>haaientanden</td><td>shark teeth</td></tr><tr><td>voorrang</td><td>priority</td></tr><tr><td>bebouwde kom</td><td>built-up area</td></tr><tr><td>erf</td><td>home zone</td></tr><tr><td>vergunninghouders</td><td>permit holders</td></tr><tr><td>laden en lossen</td><td>loading and unloading</td></tr></table>`]
 ];
-const GROUPS=[['start','Start here',['exam','y2027','plan','syllabus']],['prio','Priority and junctions',['order','priority']],['road','Using the road',['speed','overtake','parking']],['special','Special roads and road users',['motorway','users','markings']],['safe','Safety, weather and the car',['weather','vehicle','adas','hazard']],['law','Law and rules',['rules','law']],['ref','Reference',['allsigns','words']]];
-const TEASE={exam:'50 questions, 30 minutes, 44 to pass, English at every centre',y2027:'Same exam, higher price, a few rule changes on the way',plan:'How to fit it around work',syllabus:'The nine CBR subjects and where each one is covered',order:'Police, then lights, then signs, then the rules',priority:'Right goes first, trams, exits, turning, roundabouts',speed:'50, 80, 100, 130 (100 by day), 15 in a home zone',overtake:'On the left, with a few exceptions',parking:'Stopping versus parking, the 5 m and 12 m rules, blue zones',motorway:'No reversing, red crosses, merging, breakdowns',users:'Cyclists, mopeds, speed pedelecs, riders, trams',markings:'Lines, arrows, level crossings, overhead lane signs, tunnels',weather:'Fog lights, distance, aquaplaning, ice',vehicle:'Child seats, tyres, warning lights, fuel saving',adas:'The system helps, you drive',hazard:'Brake, ease off or do nothing',rules:'0.2 and 0.5 per mille, phones, beginner points',law:'Trailers, loads, accidents, APK, insurance, zones',allsigns:'Every official sign group, A to L',words:'Dutch words you will see on signs'};
+/* ---------- picture cards for the study notes ----------
+   Each card is [picture, heading, text]. Picture: a sign name from SIGNS, a drawing from ART,
+   '#50|km/h' for a number tile, or {j:...} for a junction diagram. */
+const road=i=>`<rect width="100" height="100" rx="12" fill="#5d6670"/>${i}`;
+const tile=(i,c='#1f2a36')=>`<rect width="100" height="100" rx="12" fill="${c}"/>${i}`;
+const vl=(x,c,d)=>`<line x1="${x}" y1="6" x2="${x}" y2="94" stroke="${c}" stroke-width="6"${d?' stroke-dasharray="17 11"':''}/>`;
+const kerb=(c,d)=>`<rect width="100" height="100" rx="12" fill="#5d6670"/><path d="M64 0H88a12 12 0 0 1 12 12V88a12 12 0 0 1-12 12H64Z" fill="#b9c0c7"/>${vl(66,c,d)}`;
+const lamp3=n=>`<rect x="30" y="6" width="40" height="88" rx="10" fill="#111"/>${['#ff3b4e','#ffb300','#2ecc71'].map((c,i)=>`<circle cx="50" cy="${22+i*28}" r="10.5" fill="${i===n?c:'#3a424b'}"/>`).join('')}`;
+const busF=(c)=>`<g fill="${c}"><rect x="18" y="28" width="64" height="38" rx="6"/><circle cx="33" cy="69" r="7"/><circle cx="67" cy="69" r="7"/></g><g fill="#cfe3f7"><rect x="24" y="35" width="13" height="13"/><rect x="41" y="35" width="13" height="13"/><rect x="58" y="35" width="18" height="13"/></g>`;
+const ART={
+ shark:road([12,32,52,72].map(x=>`<polygon points="${x},38 ${x+16},38 ${x+8},62" fill="#fff"/>`).join('')),
+ stopline:road(`<rect x="10" y="42" width="80" height="14" fill="#fff"/>`),
+ solid:road(vl(50,'#fff')),
+ mixed:road(vl(43,'#fff')+vl(57,'#fff',1)),
+ hatch:road(`<path d="M50 8L86 92H14Z" fill="none" stroke="#fff" stroke-width="5"/><g stroke="#fff" stroke-width="6"><path d="M40 40L60 50M32 56L68 74M24 74L54 90"/></g>`),
+ arrows:road(`<g fill="none" stroke="#fff" stroke-width="7"><path d="M30 86V34"/><path d="M68 86V56H80"/></g><g fill="#fff"><polygon points="30,12 18,36 42,36"/><polygon points="94,56 76,44 76,68"/></g>`),
+ buslane:road(txt('BUS',50,62,36,'#fff')),
+ ybroken:kerb(YEL,1),ysolid:kerb(YEL),
+ redx:tile('<path d="M26 26L74 74M74 26L26 74" stroke="#ff3b4e" stroke-width="11" stroke-linecap="round"/>'),
+ green:tile('<path d="M50 18V62" stroke="#2ecc71" stroke-width="11"/><polygon points="50,86 28,56 72,56" fill="#2ecc71"/>'),
+ closing:tile('<path d="M28 26L58 58" stroke="#fff" stroke-width="10"/><polygon points="76,76 44,70 70,44" fill="#fff"/>'),
+ amber:lamp3(1),greenl:lamp3(2),redl:lamp3(0),
+ arrowl:tile('<circle cx="50" cy="50" r="34" fill="#111"/><path d="M66 50H42" stroke="#2ecc71" stroke-width="10"/><polygon points="24,50 46,34 46,66" fill="#2ecc71"/>'),
+ xing:tile('<circle cx="29" cy="40" r="15" fill="#ff3b4e"/><circle cx="71" cy="40" r="15" fill="#4a1018"/><circle cx="50" cy="74" r="11" fill="#48525c"/>'),
+ police:tile(txt('STOP',50,48,30,'#ff5a68')+txt('POLITIE',50,76,20,'#ff5a68')),
+ waitn:ring(`<path d="M37 74V40" stroke="${RED}" stroke-width="8"/><polygon points="37,22 26,44 48,44" fill="${RED}"/><path d="M63 26V58" stroke="#111" stroke-width="8"/><polygon points="63,78 52,54 74,54" fill="#111"/>`),
+ gon:bsq(`<path d="M36 80V42" stroke="#fff" stroke-width="10"/><polygon points="36,18 22,46 50,46" fill="#fff"/><path d="M68 22V58" stroke="${RED}" stroke-width="7"/><polygon points="68,78 58,54 78,54" fill="${RED}"/>`),
+ bus:tile(busF('#f2c200'),'#dfe6ee'),
+ tram:tile('<g fill="#f2c200"><rect x="28" y="20" width="44" height="58" rx="9"/></g><rect x="34" y="28" width="32" height="22" rx="3" fill="#cfe3f7"/><circle cx="38" cy="65" r="4" fill="#fff"/><circle cx="62" cy="65" r="4" fill="#fff"/><path d="M50 20V8M36 8H64M30 88H70" stroke="#2b2f33" stroke-width="4"/>','#dfe6ee'),
+ blue:tile('<rect x="22" y="62" width="56" height="12" rx="3" fill="#8a97a5"/><path d="M32 62V50a18 18 0 0 1 36 0V62Z" fill="#3f8cff"/><g stroke="#3f8cff" stroke-width="6" stroke-linecap="round"><path d="M50 22V12M24 32L16 25M76 32L84 25"/></g>'),
+ phone:ring(`<rect x="38" y="24" width="24" height="52" rx="5" fill="#111"/><rect x="42" y="31" width="16" height="33" fill="#fff"/><line x1="22" y1="22" x2="78" y2="78" stroke="${RED}" stroke-width="8"/>`),
+ fog:tile('<path d="M46 24A28 28 0 0 0 46 76Z" fill="#ffb300"/><g stroke="#ffb300" stroke-width="5" stroke-linecap="round" fill="none"><path d="M56 32H82M56 50H82M56 68H82M69 22q6 9 0 18t0 20t0 18"/></g>'),
+ beam:tile('<path d="M54 24A28 28 0 0 1 54 76Z" fill="#3f8cff"/><g stroke="#3f8cff" stroke-width="5" stroke-linecap="round"><path d="M46 30H18M46 43H18M46 57H18M46 70H18"/></g>'),
+ warnr:tile('<circle cx="50" cy="50" r="25" fill="none" stroke="#ff3b4e" stroke-width="6"/><path d="M50 36V52" stroke="#ff3b4e" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="64" r="4" fill="#ff3b4e"/><path d="M17 30a38 38 0 0 0 0 40M83 30a38 38 0 0 1 0 40" stroke="#ff3b4e" stroke-width="6" fill="none"/>'),
+ warno:tile('<path d="M24 40H34V32H60L70 42H78V68H34V60H24Z" fill="none" stroke="#ffb300" stroke-width="6" stroke-linejoin="round"/><path d="M40 24H56" stroke="#ffb300" stroke-width="6"/>'),
+ hazardl:tile('<g fill="none" stroke="#ff3b4e" stroke-linejoin="round"><path d="M50 20L84 78H16Z" stroke-width="7"/><path d="M50 43L64 67H36Z" stroke-width="5"/></g>'),
+ left:road(vl(50,'#fff',1)+rear(16,20,'#7fb2ff')+rear(62,52,'#e8edf2')),
+ right:road(vl(50,'#fff',1)+rear(16,52,'#e8edf2')+rear(62,20,'#7fb2ff')),
+ keep:road(vl(40,'#fff',1)+rear(60,38,'#7fb2ff')),
+ merge:road('<path d="M30 6V94" stroke="#fff" stroke-width="5"/><path d="M70 90V66Q70 48 50 36" fill="none" stroke="#7fb2ff" stroke-width="9"/><polygon points="36,26 62,30 47,50" fill="#7fb2ff"/>')
+};
+const picArt=p=>{if(p.j)return`<div class="jd">${jx(p.j)}</div>`;if(p[0]==='#'){const[a,b]=p.slice(1).split('|');return`<div class="cp num"><b${a.length>4?' class="sm"':''}>${a}</b>${b?`<span>${b}</span>`:''}</div>`}return`<div class="cp">${SIGNS[p]?signSVG(p):S(ART[p])}</div>`};
+const card=([p,h,t])=>`<div class="rc${p.j?' wide':''}">${picArt(p)}<div><b>${h}</b><div class="ct">${t}</div><button type="button" class="peek">Show answer</button></div></div>`;
+const cardsHtml=n=>(n.key?`<div class="key">${n.key}</div>`:'')+(n.c?n.c.map(card).join(''):'')+(n.s||[]).map((s,i)=>`<details class="sub"${i?'':' open'}><summary><span>${s[0]} <span class="cnt">${s[1].length}</span></span></summary><div class="subin">${s[1].map(card).join('')}</div></details>`).join('');
+const CARDS={
+exam:{key:'<b>50 questions, 30 minutes, 44 right to pass.</b> You can get 6 wrong.',s:[
+ ['On the day',[
+  ['#44|of 50','Pass mark','Two extra unscored test questions are mixed in. You can skip, flag and go back.'],
+  ['#15|min early','Arrive early','Bring a valid passport or ID card (details must match your BRP registration) and your reservation number.'],
+  ['#CAS','New screens','Since autumn 2026 you sign in with an afnamecode and pick your own seat. Questions and difficulty did not change.'],
+  ['#1.5|years','Pass is valid for 1.5 years','You have to pass the practical test within that time.']]],
+ ['Booking and price',[
+  ['#€57|in 2026','English exam','Offered at every CBR centre. The Dutch exam is €50.50. English with extra time (45 min) is €70.50.'],
+  ['#€59|from 2027','New price from 1 January 2027','€52.20 plus €6.80 for English. Extra time adds €14.00.'],
+  ['#DigiD','Where to book','In Mijn CBR with DigiD, or through a driving school.']]],
+ ['What the questions are like',[
+  ['#Clip','Animations','A traffic scene plays from the driver\'s seat, then you say what happens next or what you should do. You can replay it. The Clips tab works the same way.'],
+  ['#ADAS','Driver assistance','In the exam since 1 April 2026. A lot of older practice material doesn\'t have it yet.'],
+  ['#40%|passed','It catches people out','Only about 40% passed in 2025. Most people fail on priority rules and tricky wording, not on obscure facts.'],
+  ['#2025','One exam now','The old separate parts and the photo hazard section were scrapped on 7 April 2025.']]]]},
+order:{key:'If two things disagree, the one higher up this list wins.',c:[
+ ['#1','Police and traffic controllers','They beat everything, even a green light.'],
+ ['#2','Traffic lights','A green light beats the give-way sign under it.'],
+ ['#3','Signs and road markings','They count when the lights are off or flashing amber. Flashing amber means "dangerous spot, take care".'],
+ ['#4','The general traffic rules','Like traffic from the right goes first.']]},
+priority:{s:[
+ ['Junctions without signs',[
+  [{j:{cars:[{p:'S',l:'A',m:'s'},{p:'E',l:'B',m:'s'}]}},'Equal junction: who goes first?','No signs, lines or lights? Traffic from the right goes first, so B goes before A. Cyclists and moped riders count too.'],
+  [{j:{rails:'W',cars:[{p:'S',l:'A',m:'s'},{p:'W',l:'T',m:'s',k:'tram'}]}},'Tram from the left: who goes first?','At an equal junction the tram goes first, even from the left. Signs and lights still beat this.'],
+  [{j:{cars:[{p:'S',l:'A',m:'l'},{p:'N',l:'B',m:'s'}]}},'Turning left with someone coming the other way','Give way to traffic going straight on, including cyclists alongside you. A turns left, so B goes first. Turning left, you also wait for oncoming traffic turning right.'],
+  ['#Sand','Unpaved road meets paved road','Unpaved gives way to paved, in both directions.'],
+  ['erf','Coming out of an exit or home zone','From an uitrit, car park or erf, you give way to everyone, pedestrians included.'],
+  ['#U-turn','Special manoeuvres','Pulling away, reversing, U-turn, merging, changing lanes: everyone else goes first.']]],
+ ['Signs and markings',[
+  ['shark','Shark teeth','Give way left and right.'],
+  ['giveway','Give-way triangle','Same as shark teeth: give way left and right.'],
+  ['stop','STOP','A full stop every time.'],
+  ['prio','Priority road','Side roads give way to you until the end sign.'],
+  ['endprio','End of priority road','Side roads no longer have to give way to you.'],
+  ['priojct','Triangle with a thick bar','You have priority, but at the next junction only.']]],
+ ['Roundabouts, buses, pedestrians',[
+  ['rb','Roundabouts','Most have shark teeth at the entries, so traffic on the roundabout goes first. No signs at all? Traffic from the right, so the car entering goes first.'],
+  ['bus','Buses pulling away','Inside built-up areas, let a bus out when it indicates.'],
+  ['blue','Blue lights and siren','Make room safely.'],
+  ['zebra','Zebra crossing','Give way to anyone on it or about to step on. Give way to people with a white cane anywhere.'],
+  ['rail','Level crossing','Only drive on if you can get all the way off.']]]]},
+speed:{key:'You must always be able to stop within the distance you can see is clear.',c:[
+ ['erf','Home zone (erf)','<b>15 km/h.</b> Pedestrians can use the whole road here.'],
+ ['builtup','Built-up area','<b>50 km/h.</b> Starts at the blue place-name sign. Lots of 30 zones: most of Amsterdam is 30 by sign.'],
+ ['#80|km/h','Outside built-up areas','<b>80 km/h</b>, unless the signs say something else.'],
+ ['autoweg','Autoweg','<b>100 km/h.</b>'],
+ ['motorway','Motorway','<b>130 km/h, often 100.</b> Most stretches are 100 between 06:00 and 19:00 (sign with "6-19h"). A few went back to 130 all day in 2025. Always follow the signs.'],
+ ['#60|km/h','Slowest vehicle allowed on a motorway','Only vehicles that can and may do at least 60 are allowed on it.']]},
+overtake:{c:[
+ ['left','Which side do you overtake on?','The left. That\'s the normal rule.'],
+ ['right','When may you overtake on the right?','<ul><li>the vehicle ahead has moved left and is indicating left</li><li>you are overtaking a tram</li><li>you are on or just before a roundabout</li><li>traffic is queuing</li></ul>'],
+ ['keep','Not overtaking?','Keep right as much as possible.'],
+ ['zebra','At a zebra crossing','Never overtake. Not just before it and not on it.'],
+ ['noovertake','No-overtaking sign','Motor vehicles may not overtake each other. You can still pass a cyclist.']]},
+parking:{key:'<b>Stopping</b> is standing still. <b>Parking</b> is standing still longer than needed to let people in or out straight away, or to load and unload goods.',s:[
+ ['No stopping',[
+  ['nostop','Sign with a cross','No stopping. Also never stop on a junction or level crossing, or in a tunnel.'],
+  ['ysolid','Solid yellow line','No stopping along it.'],
+  ['zebra','Near a crossing','Not on a crossing or within 5 m of it.'],
+  ['bus','At a bus stop','Not within the markings, or within 12 m of the sign if there are none. A quick passenger drop-off is fine.'],
+  ['cycle','Cycle lanes and bus lanes','Not on a cycle lane, and not on the road next to a cycle lane or bus lane.'],
+  ['motorway','Motorway or autoweg','Not on the carriageway. Hard shoulder only in emergencies.']]],
+ ['No parking',[
+  ['nopark','Sign with one stripe','No parking. Dropping someone off straight away is allowed.'],
+  ['ybroken','Broken yellow line','No parking along it.'],
+  ['#5 m','Near a junction','Not within 5 m of it.'],
+  ['prio','Priority road outside built-up areas','Not on the carriageway.'],
+  ['erf','Home zone','Only in marked spaces.'],
+  ['#Exit','In the way','Not in front of an entrance or exit, not in a loading bay, not in a permit space without the permit, and no double parking.']]],
+ ['Blue zone',[
+  ['bluezone','Use a parking disc','Put it behind the windscreen, set to your arrival time. You may round up to the next half or whole hour. The maximum time is on the sign, often 2 hours.']]]]},
+motorway:{c:[
+ ['uturn','You missed your exit','Take the next one. No reversing, turning or stopping.'],
+ ['merge','Joining from the slip road','Match the speed and merge into a gap. You give way.'],
+ ['keep','Which lane?','Keep right unless you\'re overtaking.'],
+ ['redx','Red cross over a lane','Lane closed.'],
+ ['green','Green arrow or a number over a lane','Lane open. You\'ll see this over a rush-hour lane.'],
+ ['#7 m','Lorries on 3 lanes or more','Lorries and anything over 7 m stay in the two right lanes.'],
+ ['hazardl','Breakdown','<ol><li>Hazard lights on</li><li>As far right as you can</li><li>Everyone out on the side away from traffic</li><li>Behind the barrier</li><li>Then call for help</li></ol>']]},
+users:{s:[
+ ['People and bikes',[
+  ['cycle','Cyclists','They count as drivers, so priority from the right applies. Check for them before turning and before opening your door.'],
+  ['kids','Pedestrians','Give way on zebra crossings and to people with a white cane. In a home zone they can use the whole road.'],
+  ['#Horse','Horse riders','They count as drivers. From the right at an equal junction, they go first.'],
+  ['#50%|or more','If you hit a cyclist or pedestrian','As the driver you usually pay at least half their damage, and all of it for children under 14.']]],
+ ['Mopeds and small cars',[
+  ['#25|km/h','Snorfiets','<b>Max 25 km/h.</b> May use cycle paths. Helmet required since 2023.'],
+  ['#45|km/h','Bromfiets and speed pedelec','<b>Max 45 km/h.</b> A speed pedelec is legally a moped: helmet, insurance, moped licence. It stays off ordinary cycle paths and uses the cycle/moped path or the road.'],
+  ['#45|km/h','Brommobiel (microcar)','<b>Max 45 km/h.</b> Uses the road, no motorways.']]],
+ ['Trams, buses and slow traffic',[
+  ['tram','Trams and buses','Trams go first at equal junctions. Passing a stopped tram or bus, let passengers get on and off. Let buses pull out inside built-up areas.'],
+  ['#Convoy','Convoys','Never cut through a military convoy or funeral procession.'],
+  ['#Tractor','Tractors and slow vehicles','Not on motorways (60 km/h rule). Expect them on country roads, and overtake only with plenty of view.']]]]},
+markings:{s:[
+ ['Road markings',[
+  ['solid','Solid line','Don\'t cross it.'],
+  ['mixed','Solid next to broken','You may cross from the broken side.'],
+  ['shark','Shark teeth','Give way.'],
+  ['stopline','Stop line','Stop here when you have to stop.'],
+  ['arrows','Lane arrows','Binding at a junction. Get in the right lane early.'],
+  ['hatch','Hatched areas','Don\'t drive on them, or on the pointed areas where lanes split.'],
+  ['buslane','BUS lane','Buses and trams only.'],
+  ['ybroken','Broken yellow by the kerb','No parking.'],
+  ['ysolid','Solid yellow by the kerb','No stopping.']]],
+ ['Lights',[
+  ['amber','Amber','Stop, unless you\'re too close to stop safely. Flashing amber: take care.'],
+  ['arrowl','Arrow in a light','That light only applies to that direction.'],
+  ['redl','"Rechtsaf voor (brom)fietsers vrij"','With this sub-sign, cyclists may turn right on red, giving way.'],
+  ['xing','Level crossing','<b>Red flashing = stop.</b> White flashing = no train coming.']]],
+ ['Overhead signs and other signals',[
+  ['redx','Red cross','Lane closed.'],
+  ['closing','White diagonal arrow','Lane about to close.'],
+  ['green','Green arrow or a speed','Lane open. A speed shown there is a legal limit.'],
+  ['speed30','Several limits at once','The lowest one applies.'],
+  ['advisory','Blue square with a number','Only advice.'],
+  ['police','Stop signals','Police "STOP POLITIE", a red lamp, or a school crossing patrol\'s stop sign: stop.'],
+  ['waitn','Narrow road, round sign, red arrow for you','You wait for oncoming traffic.'],
+  ['gon','Narrow road, blue square, white arrow for you','You go first.']]],
+ ['Tunnels',[
+  ['nostop','Stopping in a tunnel','Not allowed.'],
+  ['hazardl','Fire or crash','<ol><li>Hazard lights on</li><li>Engine off</li><li>Key left in</li><li>Walk to the nearest emergency exit</li></ol>']]]]},
+weather:{c:[
+ ['fog','When do you use the rear fog light?','Only when fog or snow cuts visibility below 50 m. Never just for rain.'],
+ ['beam','When do you dip the high beam?','Dip it for oncoming traffic and when you\'re close behind someone.'],
+ ['#2 sec','Following distance','Keep at least 2 seconds behind. More in rain, fog or ice.'],
+ ['#x2','Wet road','Braking distance is roughly double.'],
+ ['slippery','Aquaplaning','Off the accelerator, wheel straight, no hard braking.'],
+ ['#0°','What freezes first?','Bridges.'],
+ ['park','Parked on the road at night, outside town','Outside built-up areas, parking lights on.']]},
+vehicle:{c:[
+ ['#1.35|metres','Child seats','Children under 1.35 m need an approved child seat or booster. Everyone belts up.'],
+ ['#Airbag|off','Rear-facing baby seat in front','Only with the passenger airbag off.'],
+ ['#1.6|mm','Tyre tread','At least 1.6 mm.'],
+ ['warnr','Red warning light','Stop safely and switch off.'],
+ ['warno','Orange warning light','Get it checked.'],
+ ['#Head','Headrest','Roughly level with the top of your head.'],
+ ['#Eco','Saving fuel','<ul><li>look ahead and keep a steady speed</li><li>shift up early</li><li>roll out in gear (uses practically no fuel)</li><li>correct tyre pressure</li><li>no roof box when you don\'t need it</li></ul>']]},
+adas:{key:'Behind every ADAS question: the system helps, <b>you</b> drive. Hands on the wheel, eyes on the road, same following distance, same checks.',c:[
+ ['#ACC','Adaptive cruise control','Keeps a set speed and distance. You still brake when needed.'],
+ ['#LDW','Lane departure warning','Only warns when you drift.'],
+ ['#LKA','Lane keep assist','Steers gently back. Needs clear lines.'],
+ ['#AEB','Emergency braking','Brakes if a crash is close. Can\'t prevent every crash.'],
+ ['#Blind|spot','Blind spot warning','Light in the mirror. Still look over your shoulder.'],
+ ['#360°','Cameras','They have blind spots and get dirty. Still look around.'],
+ ['#Dirt','When they fail','Dirt, snow, heavy rain and low sun can make systems switch off or misread.'],
+ ['speed30','Car and road sign disagree','The sign wins. A speed shown by the car never beats the actual sign.']]},
+hazard:{key:'Watch the whole scene, including the edges. Name the hazard before you read the options, then link it to a rule: who has priority here?',c:[
+ ['redl','When do you brake?','You need to act right now, or you\'ll hit something or have to slow down a lot. Car braking right ahead, ball rolling out, pedestrian stepping onto a zebra.'],
+ ['amber','When do you release the accelerator?','Something might happen and you want to be ready. Child near the kerb, car waiting to pull out, slippery bend.'],
+ ['greenl','When do you do nothing?','No hazard needs a change.']]},
+rules:{s:[
+ ['Alcohol, medicines and phone',[
+  ['#0.2|per mille','Alcohol limit, first 5 years','<b>0.2 per mille.</b> 88 µg/l breath.'],
+  ['#0.5|per mille','Alcohol limit after that','<b>0.5 per mille.</b> 220 µg/l breath.'],
+  ['#Yellow|sticker','Medicines','A yellow sticker means it can affect your driving.'],
+  ['phone','Phone','You may not hold a phone, tablet or media player while driving, even at a red light. Hands-free is legal.']]],
+ ['Beginner licence',[
+  ['#5|years','Beginner period','5 years from getting your licence. Longer only in some cases where someone got a moped licence before 18.'],
+  ['#1|point','You get a point for','<ul><li>over 30 km/h too fast (40 on motorways)</li><li>tailgating above 80 km/h</li><li>causing danger or obstruction</li><li>causing a crash</li></ul>'],
+  ['#2|points','Two points','Licence handed in and a CBR driving ability test.']]]]},
+law:{s:[
+ ['Documents and insurance',[
+  ['#Card','Driving licence','Carry it and show it if the police ask.'],
+  ['#WA','Third-party insurance','Compulsory.'],
+  ['#APK','APK: petrol or electric','At 4, 6 and 8 years, then yearly.'],
+  ['#APK','APK: diesel or LPG','At 3 years, then yearly.'],
+  ['#Fine','Nobody knows who was driving?','The registered keeper gets the fine.']]],
+ ['Trailers with a B licence',[
+  ['#750|kg','Light trailer on a B licence','Up to 750 kg (maximum mass) is always fine.'],
+  ['#3,500|kg','Heavier trailer','Fine if car plus trailer together are at most 3,500 kg.'],
+  ['#4,250|kg','When do you need B+ or BE?','Up to 4,250 kg combined: B+ (code 96). Heavier than that: BE.'],
+  ['#90|km/h','Speed with a trailer','90 on motorways, 80 outside built-up areas, 50 inside.']]],
+ ['Loads',[
+  ['#1 m','Sticking out','Max 1 m behind the car. Divisible loads may not stick out at the front, one-piece loads up to 1 m.'],
+  ['#Lights','What must a load never cover?','Lights and number plate must stay visible.'],
+  ['#Tie|it down','Who has to secure the load?','You do.']]],
+ ['Accidents',[
+  ['#Stay','Only damage, nobody hurt. Can you leave?','No, never drive off. Leaving is a criminal offence.'],
+  ['hazardl','Make the scene safe','Hazard lights on. Don\'t move injured people unless they\'re in danger.'],
+  ['#112','Anyone hurt?','Call 112.'],
+  ['#Form','Swap details','Fill in the European accident form (schadeformulier).']]],
+ ['Environmental zones',[
+  ['#Zero|emission','Zero-emission zones','For vans and lorries, not cars.'],
+  ['#Milieu|zone','Milieuzone','Some cities (Amsterdam among them) ban older diesel cars. The entry sign shows which vehicles and emission classes may not go in. A new version of this sign arrived in 2026.']]]]}
+};
+const COVER={order:'#1 2 3',priority:'giveway',speed:'speed30',overtake:'noovertake',parking:'nopark',motorway:'motorway',users:'cycle',markings:'shark',weather:'fog',vehicle:'warnr',adas:'#ADAS',hazard:'kids',rules:'phone',law:'#APK'};
+const GROUPS=[['learn','The rules',['order','priority','speed','overtake','parking','motorway','users','markings','weather','vehicle','adas','hazard','rules','law']],['ref','Look something up',['allsigns','words']],['exam','About the exam',['exam','plan','syllabus','y2027']]];
 const NB=Object.fromEntries(NOTES.map(n=>[n[0],n]));
-const subs=html=>{const p=html.split(/<h3>(.*?)<\/h3>/);if(p.length<2)return html;let o=p[0];for(let i=1;i<p.length;i+=2)o+=`<details class="sub"><summary>${p[i]}</summary><div class="subin">${p[i+1]}</div></details>`;return o};
 const signList=html=>html.replace(/<table class="gl">([\s\S]*)<\/table>/,(m,rows)=>[...rows.matchAll(/<tr><td>(.*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map(r=>`<details class="sub"><summary>${r[1]}</summary><ul class="slist">${r[2].split(' · ').map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
 const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
 const NIDS=GROUPS.flatMap(g=>g[2]).filter(id=>NB[id]);
-$('notes').innerHTML=NIDS.map(id=>{const n=NB[id],body=id==='allsigns'?signList(n[2]):subs(n[2]);return`<article class="card" id="n-${id}" hidden><h2>${n[1]}</h2>${TEASE[id]&&TEASE[id]!==n[1]?`<p class="tz">${TEASE[id]}</p>`:''}<div class="nb">${body}</div><div class="nav2"><button type="button" class="btn ghost" data-rd="${id}"></button><button type="button" class="btn" data-next="${id}"></button></div></article>`}).join('');
-$('nlist').innerHTML='<h2>Study notes</h2><p style="margin:0 0 6px" id="nsum"></p><div id="nbar"></div><button type="button" class="btn" id="ncont"></button>'+GROUPS.map(g=>`<details><summary>${g[1]}<span data-g="${g[0]}"></span></summary><div class="nin">${g[2].filter(id=>NB[id]).map(id=>`<button type="button" class="nrow" data-n="${id}"><i aria-hidden="true"></i><span>${NB[id][1]}</span></button>`).join('')}</div></details>`).join('');
+$('notes').innerHTML=NIDS.map(id=>{const n=NB[id],body=CARDS[id]?cardsHtml(CARDS[id]):id==='allsigns'?signList(n[2]):n[2];return`<article class="card" id="n-${id}" hidden><h2>${n[1]}</h2>${MIX[id]||id==='order'?`<div class="tm"><button type="button" class="btn ghost" data-test></button><p class="lsub">Say each answer before you tap it.</p></div>`:''}<div class="nb">${body}</div>${MIX[id]?`<button type="button" class="btn" data-prac="${id}" style="margin-top:16px;width:100%">Quick check: 5 questions</button>`:''}<div class="nav2"><button type="button" class="btn ghost" data-rd="${id}"></button><button type="button" class="btn${MIX[id]?' ghost':''}" data-next="${id}"></button></div></article>`}).join('');
+const [LEARN,...MORE]=GROUPS;
+$('nlist').innerHTML='<h2>Study notes</h2><p style="margin:0 0 6px" id="nsum"></p><div id="nbar"></div><button type="button" class="btn" id="ncont"></button><div class="tiles">'+LEARN[2].map(id=>`<button type="button" class="ntile" data-n="${id}">${picArt(COVER[id])}<span>${NB[id][1]}</span></button>`).join('')+'</div>'+MORE.map(g=>`<details><summary>${g[1]}<span data-g="${g[0]}"></span></summary><div class="nin">${g[2].map(id=>`<button type="button" class="nrow" data-n="${id}"><i aria-hidden="true"></i><span>${NB[id][1]}</span></button>`).join('')}</div></details>`).join('');
+/* Test myself: hides the answers on the open note until each card is tapped */
+let TEST=false;
+function setTest(on){TEST=on;$('notes').classList.toggle('test',on);document.querySelectorAll('#notes .rc.shown').forEach(x=>x.classList.remove('shown'));document.querySelectorAll('[data-test]').forEach(b=>b.textContent=on?'Show all answers':'Test myself');if(on&&NOTE)$('n-'+NOTE).querySelectorAll('details').forEach(d=>d.open=true)}
 let NOTE=null; // the note that's open, or null for the list
-function openNote(id){NOTE=id;$('nlist').hidden=!!id;document.querySelectorAll('#notes article').forEach(a=>a.hidden=a.id!=='n-'+id);markNotes()}
+function openNote(id){if(id!==NOTE)setTest(false);NOTE=id;$('nlist').hidden=!!id;document.querySelectorAll('#notes article').forEach(a=>a.hidden=a.id!=='n-'+id);markNotes()}
 const isRead=id=>!!(ST.n[id]&&ST.n[id].d);
 const nextNote=id=>{const i=NIDS.indexOf(id);return[...NIDS.slice(i+1),...NIDS.slice(0,i)].find(x=>!isRead(x))};
 function setRead(id,d){ST.n[id]={t:Date.now(),d:d?1:0};save()}
 function markNotes(){const r=NIDS.filter(isRead).length,u=NIDS.find(id=>!isRead(id));
  $('nsum').innerHTML=`<b>${r} of ${NIDS.length}</b> read`;$('nbar').innerHTML=pbar({ok:r,bad:0,new:NIDS.length-r});
  $('ncont').hidden=!u;if(u){$('ncont').textContent=(r?'Next: ':'Start: ')+NB[u][1];$('ncont').dataset.n=u}
- document.querySelectorAll('.nrow').forEach(b=>{const d=isRead(b.dataset.n);b.classList.toggle('read',d);b.setAttribute('aria-label',NB[b.dataset.n][1]+(d?', read':', not read'))});
- for(const g of GROUPS){const ids=g[2].filter(id=>NB[id]);document.querySelector(`[data-g=${g[0]}]`).textContent=`${ids.filter(isRead).length} of ${ids.length} read`}
+ document.querySelectorAll('.nrow,.ntile').forEach(b=>{const d=isRead(b.dataset.n);b.classList.toggle('read',d);b.setAttribute('aria-label',NB[b.dataset.n][1]+(d?', read':', not read'))});
+ for(const g of MORE){const ids=g[2];document.querySelector(`[data-g=${g[0]}]`).textContent=`${ids.filter(isRead).length} of ${ids.length} read`}
  if(NOTE){const d=isRead(NOTE),n=nextNote(NOTE),a=$('n-'+NOTE);const x=a.querySelector('[data-rd]');x.textContent='Mark as not read';x.hidden=!d;const b=a.querySelector('[data-next]');b.textContent=n?(d?'Next note':'Mark as read, next note'):d?'All notes':'Mark as read'}}
 $('nlist').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openNote(b.dataset.n);scrollTo(0,0)}});
-$('notes').addEventListener('click',e=>{const l=e.target.closest('a[href^="#n-"]'),rd=e.target.closest('[data-rd]'),nx=e.target.closest('[data-next]');
+$('notes').addEventListener('click',e=>{const l=e.target.closest('a[href^="#n-"]'),rd=e.target.closest('[data-rd]'),nx=e.target.closest('[data-next]'),pr=e.target.closest('[data-prac]');
+ if(pr){show('practice');quickCheck(pr.dataset.prac);scrollTo(0,0);return}
+ if(e.target.closest('[data-test]')){setTest(!TEST);return}
+ if(TEST){const r=e.target.closest('.rc');if(r){r.classList.toggle('shown');return}}
  if(l){e.preventDefault();const id=l.getAttribute('href').slice(3);if(NB[id]){openNote(id);scrollTo(0,0)}}
  else if(rd){setRead(rd.dataset.rd,!isRead(rd.dataset.rd));markNotes()}
  else if(nx){const id=nx.dataset.next,n=nextNote(id);if(!isRead(id))setRead(id,true);openNote(n||null);scrollTo(0,0)}});
 $('hsign').innerHTML=S(`<rect x="6" y="6" width="88" height="88" rx="10" fill="#fff"/><rect x="13" y="13" width="74" height="74" rx="6" fill="${BLUE}"/>${txt('B',50,73,58,'#fff')}`);
 
-markNotes();
+setTest(false);markNotes();
 
 /* ---------- signs view ---------- */
 const SCAT=[['Priority','Who goes first',['prio','endprio','giveway','stop','priojct']],['Speed','Limits and advice',['speed30','endspeed','zone30','advisory']],['Bans and closed roads','Red ring signs',['noentry','closed','noovertake','nocars','nolorry','height','uturn','endall']],['Instructions','Blue round signs you must follow',['cycle','rb','keepright']],['Road types and places','Where you are and what applies',['builtup','motorway','autoweg','erf','oneway','fietspad','deadend','zebra']],['Stopping and parking','Parking signs and bans',['nopark','nostop','park','bluezone','disabled','charging']],['Warnings','Red triangles',['kids','lights','bend','works','slippery','queue','gate','narrow','rail']]];
@@ -878,8 +1103,9 @@ fillTopics();
 let P=null;
 function poolFor(t){if(t==='all')return Q.filter(q=>q.t!=='exam');if(t==='weak')return Q.filter(q=>stat(q)==='bad');return Q.filter(q=>q.t===t)}
 /* only: 'new' or 'bad' limits the round to those. Otherwise untried questions come first, then wrong ones. */
-function startPractice(t,only){let pool=poolFor(t);if(only)pool=pool.filter(q=>stat(q)===only);inRound(true);if(!pool.length){P=null;$('pbox').innerHTML=`<p>${only==='new'?'You\'ve tried every question in this topic.':topicStat().done?'Nothing to redo. You got every question right the last time you answered it.':'No weak spots yet. Do some practice or a mock first.'}</p>`;return}
- const rank={new:0,bad:1,ok:2};pool=shuf(pool).sort((a,b)=>rank[stat(a)]-rank[stat(b)]).slice(0,20);P={id:Date.now(),t,only,items:pool.map(inst),i:0,right:0,done:0};renderP()}
+const quickCheck=id=>startPractice(id,null,id); // 5 questions on the note you just read
+function startPractice(t,only,note){let pool=note==='priority'?Q.filter(q=>q.t==='priority'||q.t==='junction'):poolFor(t);if(only)pool=pool.filter(q=>stat(q)===only);inRound(true);if(!pool.length){P=null;$('pbox').innerHTML=`<p>${only==='new'?'You\'ve tried every question in this topic.':topicStat().done?'Nothing to redo. You got every question right the last time you answered it.':'No weak spots yet. Do some practice or a mock first.'}</p>`;return}
+ const rank={new:0,bad:1,ok:2};pool=shuf(pool).sort((a,b)=>rank[stat(a)]-rank[stat(b)]).slice(0,note?5:20);P={id:Date.now(),t,only,note,items:pool.map(inst),i:0,right:0,done:0};renderP()}
 $('pick').onclick=e=>{const b=e.target.closest('[data-t]');if(b){startPractice(b.dataset.t);$('pbox').scrollIntoView({block:'start'})}};
 $('signQuiz').onclick=()=>{show('practice');startPractice('sign')};
 function qBody(it,locked,mode){const q=it.q;let h=`<p class="qtext">${esc(q.q)}</p>${q.m?'<p class="hint">Choose all that are correct.</p>':''}${pic(q)}`;
@@ -887,12 +1113,13 @@ function qBody(it,locked,mode){const q=it.q;let h=`<p class="qtext">${esc(q.q)}<
  else{const chosen=q.m?((mode==='p'?it.sel:it.ans)||[]):null;h+='<div class="opts">'+it.ord.map(oi=>{let c='opt'+(q.m?' multi':'');if(locked){const ok=q.m?q.m.includes(oi):oi===q.a,picked=q.m?(it.ans||[]).includes(oi):oi===it.ans;if(ok)c+=' right';else if(picked)c+=' wrong';if(q.m&&picked)c+=' sel'}else if(q.m?chosen.includes(oi):oi===it.ans)c+=' sel';return`<button class="${c}" data-o="${oi}" ${locked?'disabled':''}>${esc(q.o[oi])}</button>`}).join('')+'</div>';if(q.m&&!locked&&mode==='p')h+='<div class="nav2" style="margin-top:10px"><button class="btn" id="mCheck">Check answer</button></div>'}
  return h}
 function renderP(){const it=P.items[P.i],locked=it.ans!==null;let h=`<div class="qhead"><span>Question ${P.i+1} of ${P.items.length}</span><span>${TOPICS[it.q.t]}</span></div>`+qBody(it,locked,'p');
- if(locked){const ok=isRight(it);h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct':'Not quite'}${!ok&&it.q.num!=null?': the answer is '+it.q.num:''}${!ok&&it.q.m?': the right answers are '+esc(it.q.m.map(i=>it.q.o[i]).join('; ')):''}</b>${esc(it.q.e)}</div>`}
+ if(locked){const ok=isRight(it);h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct':'Not quite'}${!ok&&it.q.num!=null?': the answer is '+it.q.num:''}${!ok&&it.q.m?': the right answers are '+esc(it.q.m.map(i=>it.q.o[i]).join('; ')):''}</b>${esc(it.q.e)}${!ok&&CARDS[NOTE_FOR(it.q.t)]?`<br><button class="btn ghost" id="toNote" style="margin-top:10px">Read the note: ${esc(NB[NOTE_FOR(it.q.t)][1])}</button>`:''}</div>`}
  h+=`<div class="nav2"><span style="align-self:center;color:var(--mut);font-weight:600">${P.right} right of ${P.done}</span><span class="tools" style="margin:0">${P.i>0?'<button class="btn ghost" id="pPrev">Previous</button>':''}${locked?`<button class="btn" id="pNext">${P.i<P.items.length-1?'Next question':'Finish'}</button>`:''}</span></div>`;
  $('pbox').innerHTML=h;
- mountClip($('pbox'),it);if($('pPrev'))$('pPrev').onclick=()=>{P.i--;renderP();$('pbox').scrollIntoView({block:'start'})};
+ mountClip($('pbox'),it);if($('toNote'))$('toNote').onclick=()=>{openNote(NOTE_FOR(it.q.t));show('notes')};if($('pPrev'))$('pPrev').onclick=()=>{P.i--;renderP();$('pbox').scrollIntoView({block:'start'})};
  if(!locked){if(it.q.m){$('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;it.sel=it.sel||[];it.sel=it.sel.includes(o)?it.sel.filter(x=>x!==o):[...it.sel,o];renderP()});$('mCheck').onclick=()=>{if(it.sel&&it.sel.length)answerP(it.sel.slice().sort())}}else $('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerP(+b.dataset.o));const g=$('numGo');if(g){const f=()=>{const v=$('numIn').value.trim();if(v)answerP(v)};g.onclick=f;$('numIn').onkeydown=e=>{if(e.key==='Enter')f()};$('numIn').focus()}}
- else $('pNext').onclick=()=>{if(P.i<P.items.length-1){P.i++;renderP();$('pbox').scrollIntoView({block:'start'})}else{P.over=true;$('pbox').innerHTML=`<h2>${P.right} out of ${P.done}</h2><p>${P.right/P.done>=0.88?'That is exam level for this topic.':'Below exam level (88%). Go back over the notes for this topic and try again.'}</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="again">Another round</button><button class="btn ghost" id="toProg">See my progress</button></div>`;$('again').onclick=()=>startPractice(P.t,P.only);$('toProg').onclick=()=>show('progress')}}}
+ else $('pNext').onclick=()=>{if(P.i<P.items.length-1){P.i++;renderP();$('pbox').scrollIntoView({block:'start'})}else{P.over=true;const good=P.right/P.done>=(P.note?.8:.88),n=P.note;$('pbox').innerHTML=`<h2>${P.right} out of ${P.done}</h2><p>${n?(good?'That one\'s sticking. On to the next.':'Not quite there. Go over the note again, then have another go.'):good?'That is exam level for this round.':'Below exam level (88%). Go back over the notes and try again.'}</p><div class="nav2" style="justify-content:flex-start">${n?(good?'<button class="btn" id="qNext">Mark as read, next note</button>':'<button class="btn" id="qBack">Back to the note</button>'):''}<button class="btn${n?' ghost':''}" id="again">${n?'Another 5':'Another round'}</button><button class="btn ghost" id="toProg">See my progress</button></div>`;
+ if($('qNext'))$('qNext').onclick=()=>{setRead(n,true);openNote(nextNote(n)||null);show('notes')};if($('qBack'))$('qBack').onclick=()=>{openNote(n);show('notes')};$('again').onclick=()=>startPractice(P.t,P.only,P.note);$('toProg').onclick=()=>show('progress')}}}
 function answerP(v){const it=P.items[P.i];it.ans=v;const ok=isRight(it);P.done++;if(ok)P.right++;rec(it.q.id,ok);fillTopics();renderP()}
 
 /* ---------- mock ---------- */
