@@ -189,6 +189,18 @@ select{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px
   <div class="card" id="mbox" hidden></div>
 </section>
 
+<style>
+.pbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:4px 0}
+.pbar i{min-width:3px}i.ok{background:var(--ok)}i.bad{background:var(--bad)}i.new{background:var(--line)}
+.tot{margin:0 0 6px;font-size:18px}.tot b{font-size:28px;font-weight:800}
+.keyrow{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 12px;font-size:14px;color:var(--mut)}
+.keyrow i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.lh{margin-bottom:.2em}.lsub{margin:0 0 8px;color:var(--mut);font-size:14px}
+.tph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tph b{font-weight:800;font-size:18px}.tph b.good{color:var(--ok)}.tph b.weak{color:var(--bad)}
+.nb .rd{margin-top:14px}
+details.note.read>summary .st::after{content:'✓ Read';margin-left:8px;color:var(--ok);font-size:14px;white-space:nowrap}
+</style>
 <section class="view" id="v-progress">
   <div class="card"><h2>Your progress</h2><div id="prog"></div></div>
   <div class="card"><h2>Save to GitHub</h2><p id="syncMsg" style="font-weight:600;color:var(--mut);margin-top:0"></p><div id="ghBox"></div><p id="offMsg" style="color:var(--mut);margin:14px 0 0"></p></div>
@@ -696,7 +708,7 @@ TOPICS.clip='Animated clips';
 
 /* ---------- storage ---------- */
 let ST={};try{ST=JSON.parse(localStorage.getItem('cbrB')||'{}')}catch(e){ST={}}
-if(!ST.q)ST.q={};if(!ST.mocks)ST.mocks=[];
+if(!ST.q)ST.q={};if(!ST.mocks)ST.mocks=[];if(!ST.n)ST.n={};
 const saveLocal=()=>{try{localStorage.setItem('cbrB',JSON.stringify(ST))}catch(e){}};
 const LG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const LS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -711,19 +723,25 @@ const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.leng
 const ghH=()=>({Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'});
 async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${FILE}?t=${Date.now()}`,{headers:ghH(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw r.status;const j=await r.json();return{sha:j.sha,data:JSON.parse(b64d(j.content))}}
 async function ghPut(data,sha,msg){const body={message:msg,content:b64e(JSON.stringify(data,null,1))};if(sha)body.sha=sha;const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${FILE}`,{method:'PUT',headers:ghH(),body:JSON.stringify(body)});if(!r.ok)throw r.status}
-function clean(d){const o={q:{},mocks:[]};if(d&&d.q&&typeof d.q==='object')for(const[k,v]of Object.entries(d.q)){if(k==='__proto__'||k.length>60||!v||typeof v!=='object')continue;const s=Math.max(0,v.s|0);o.q[k]={s,w:Math.max(0,Math.min(s,v.w|0))}}if(d&&Array.isArray(d.mocks))for(const m of d.mocks){if(m&&typeof m.d==='string'&&m.d.length<20&&Number.isInteger(m.s)&&m.s>=0&&m.s<=50)o.mocks.push({d:m.d,s:m.s,t:+m.t||0,id:typeof m.id==='string'?m.id.slice(0,20):m.d+'|'+m.s})}return o}
-function mergeST(a,b){a=clean(a);b=clean(b);const o={q:{},mocks:[]};for(const src of[a,b])for(const[k,v]of Object.entries(src.q)){const x=o.q[k]||(o.q[k]={s:0,w:0});x.s=Math.max(x.s,v.s);x.w=Math.max(x.w,v.w)}const seen=new Set();for(const m of[...a.mocks,...b.mocks]){if(seen.has(m.id))continue;seen.add(m.id);o.mocks.push(m)}o.mocks.sort((x,y)=>x.t-y.t);return o}
+function clean(d){const o={q:{},mocks:[],n:{}};if(d&&d.n&&typeof d.n==='object')for(const[k,v]of Object.entries(d.n))if(/^[a-z]{1,20}$/.test(k)&&v&&+v.t>0)o.n[k]={t:+v.t,d:v.d?1:0};if(d&&d.q&&typeof d.q==='object')for(const[k,v]of Object.entries(d.q)){if(k==='__proto__'||k.length>60||!v||typeof v!=='object')continue;const s=Math.max(0,v.s|0);o.q[k]={s,w:Math.max(0,Math.min(s,v.w|0))};if(+v.t>0){o.q[k].t=+v.t;o.q[k].r=v.r?1:0}}if(d&&Array.isArray(d.mocks))for(const m of d.mocks){if(m&&typeof m.d==='string'&&m.d.length<20&&Number.isInteger(m.s)&&m.s>=0&&m.s<=50)o.mocks.push({d:m.d,s:m.s,t:+m.t||0,id:typeof m.id==='string'?m.id.slice(0,20):m.d+'|'+m.s})}return o}
+function mergeST(a,b){a=clean(a);b=clean(b);const o={q:{},mocks:[],n:{}};for(const src of[a,b])for(const[k,v]of Object.entries(src.n))if(!o.n[k]||v.t>o.n[k].t)o.n[k]=v;for(const src of[a,b])for(const[k,v]of Object.entries(src.q)){const x=o.q[k]||(o.q[k]={s:0,w:0});x.s=Math.max(x.s,v.s);x.w=Math.max(x.w,v.w);if(v.t&&v.t>(x.t||0)){x.t=v.t;x.r=v.r}}const seen=new Set();for(const m of[...a.mocks,...b.mocks]){if(seen.has(m.id))continue;seen.add(m.id);o.mocks.push(m)}o.mocks.sort((x,y)=>x.t-y.t);return o}
 function syncStatus(t){const el=document.getElementById('syncMsg');if(el)el.textContent=t}
 function queueSync(){if(!GH)return;clearTimeout(syncT);syncT=setTimeout(()=>pushSync(),15000)}
 function pushSync(replace){if(!GH)return;clearTimeout(syncT);syncT=null;if(replace)LS('cbrB-reset','1');syncStatus('Saving to GitHub…');
- chain=chain.then(async()=>{for(let i=0;i<3;i++){try{const rs=!!LG('cbrB-reset'),stamp=LG('cbrB-dirty');const cur=await ghGet();const m=rs?clean(ST):mergeST(cur?cur.data:{},ST);await ghPut({v:1,q:m.q,mocks:m.mocks,updated:new Date().toISOString()},cur&&cur.sha,rs?'Reset theory progress':'Theory progress');if(rs)LS('cbrB-reset');else{ST=mergeST(ST,m);saveLocal()}if(LG('cbrB-dirty')===stamp)LS('cbrB-dirty');syncStatus('Saved to GitHub');return}catch(e){if(e===409||e===422)continue;syncStatus(e===401||e===403?'Your access key isn\'t working. Progress is saved on this device only.':navigator.onLine===false?OFFLINE:'Couldn\'t save to GitHub. Saved on this device.');return}}syncStatus('Couldn\'t save to GitHub. Try again later.')}).catch(()=>{})}
-async function pullSync(){if(!GH){syncStatus('Not connected, saved on this device only.');return}try{await chain;if(LG('cbrB-reset')){pushSync();return}const cur=await ghGet();if(cur){ST=mergeST(ST,cur.data);saveLocal();if(document.getElementById('v-progress').classList.contains('on'))renderProg()}if(LG('cbrB-dirty'))pushSync();else syncStatus('Synced with GitHub')}catch(e){syncStatus(e===401||e===403||e===404?'That access key or repo didn\'t work. Paste the key again below.':navigator.onLine===false?OFFLINE:'Couldn\'t reach GitHub, using this device\'s copy.')}}
+ chain=chain.then(async()=>{for(let i=0;i<3;i++){try{const rs=!!LG('cbrB-reset'),stamp=LG('cbrB-dirty');const cur=await ghGet();const m=rs?clean(ST):mergeST(cur?cur.data:{},ST);await ghPut({v:1,q:m.q,mocks:m.mocks,n:m.n,updated:new Date().toISOString()},cur&&cur.sha,rs?'Reset theory progress':'Theory progress');if(rs)LS('cbrB-reset');else{ST=mergeST(ST,m);saveLocal()}if(LG('cbrB-dirty')===stamp)LS('cbrB-dirty');syncStatus('Saved to GitHub');return}catch(e){if(e===409||e===422)continue;syncStatus(e===401||e===403?'Your access key isn\'t working. Progress is saved on this device only.':navigator.onLine===false?OFFLINE:'Couldn\'t save to GitHub. Saved on this device.');return}}syncStatus('Couldn\'t save to GitHub. Try again later.')}).catch(()=>{})}
+async function pullSync(){if(!GH){syncStatus('Not connected, saved on this device only.');return}try{await chain;if(LG('cbrB-reset')){pushSync();return}const cur=await ghGet();if(cur){ST=mergeST(ST,cur.data);saveLocal();fillTopics();markNotes();if(document.getElementById('v-progress').classList.contains('on'))renderProg()}if(LG('cbrB-dirty'))pushSync();else syncStatus('Synced with GitHub')}catch(e){syncStatus(e===401||e===403||e===404?'That access key or repo didn\'t work. Paste the key again below.':navigator.onLine===false?OFFLINE:'Couldn\'t reach GitHub, using this device\'s copy.')}}
 function renderGH(){const box=document.getElementById('ghBox');if(!box)return;
  if(!location.hostname.endsWith('github.io')){box.innerHTML='<p style="margin:0">Saving to GitHub works in the app at martinaregan.github.io/cbr-theory.</p>';return}
  if(GH){box.innerHTML=`<p style="margin:0">Connected to <b>${esc(GH.repo)}</b>. Your progress is saved there as ${FILE}, so your phone and laptop stay in sync.</p>`;return}
  box.innerHTML=`<p style="margin:0 0 10px">Paste the same GitHub access key you use for your Life hub. Progress is saved as ${FILE} in your private life-hub-data repo, so your phone and laptop stay in sync.</p><form id="ghForm" style="display:grid;gap:8px"><input id="ghTok" type="password" autocomplete="off" placeholder="Access key" style="font:inherit;font-size:16px;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><input id="ghRepo" value="martinaregan/life-hub-data" style="font:inherit;font-size:16px;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn">Connect</button></form>`;
  document.getElementById('ghForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('ghTok').value.trim(),r=document.getElementById('ghRepo').value.trim();if(!t||!/^[\w.-]+\/[\w.-]+$/.test(r))return;GH={token:t,repo:r};syncStatus('Checking…');ghGet().then(()=>{try{localStorage.setItem('lh-gh',JSON.stringify(GH))}catch(e){}renderGH();pullSync().then(()=>pushSync())}).catch(err=>{GH=null;syncStatus(err===401||err===403||err===404?'That key or repo didn\'t work. Check it and try again.':'Couldn\'t reach GitHub. Try again when you are online.')})}}
-function rec(id,ok){const r=ST.q[id]||(ST.q[id]={s:0,w:0});r.s++;if(!ok)r.w++;save()}
+function rec(id,ok){const r=ST.q[id]||(ST.q[id]={s:0,w:0});r.s++;if(!ok)r.w++;r.t=Date.now();r.r=ok?1:0;save()}
+/* Where a question stands: 'new' (never answered), 'ok' or 'bad' (latest answer). Answers from before
+   the app kept the latest result count as 'bad' if that question was ever wrong. */
+function stat(q){const r=ST.q[q.id];if(!r||!r.s)return'new';if(r.t)return r.r?'ok':'bad';return r.w?'bad':'ok'}
+const ENOUGH=8;
+function topicStat(k){const c={all:0,ok:0,bad:0,new:0};for(const q of Q)if(k==null||q.t===k){c.all++;c[stat(q)]++}c.done=c.ok+c.bad;c.pct=c.done?Math.floor(c.ok/c.done*100):null;
+ c.lvl=!c.done?'none':c.done<Math.min(ENOUGH,c.all)?'early':c.ok/c.done>=.88?'good':c.ok/c.done>=.7?'near':'weak';return c}
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -809,7 +827,12 @@ const NB=Object.fromEntries(NOTES.map(n=>[n[0],n]));
 const subs=html=>{const p=html.split(/<h3>(.*?)<\/h3>/);if(p.length<2)return html;let o=p[0];for(let i=1;i<p.length;i+=2)o+=`<details class="sub"><summary>${p[i]}</summary><div class="subin">${p[i+1]}</div></details>`;return o};
 const signList=html=>html.replace(/<table class="gl">([\s\S]*)<\/table>/,(m,rows)=>[...rows.matchAll(/<tr><td>(.*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map(r=>`<details class="sub"><summary>${r[1]}</summary><ul class="slist">${r[2].split(' · ').map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
 $('toc').innerHTML=GROUPS.map(g=>`<a href="#g-${g[0]}">${g[1]}</a>`).join('')+'<button type="button" class="tocb" id="openAll">Open all</button>';
-$('notes').innerHTML=GROUPS.map(g=>`<section class="grp" id="g-${g[0]}"><h2 class="gh">${g[1]}</h2>${g[2].filter(id=>NB[id]).map(id=>{const n=NB[id];const body=id==='allsigns'?signList(n[2]):subs(n[2]);return`<details class="note" id="n-${id}"${id==='exam'?' open':''}><summary><span class="st">${n[1]}</span><span class="tz">${TEASE[id]||''}</span></summary><div class="nb">${body}</div></details>`}).join('')}</section>`).join('');
+$('notes').innerHTML=GROUPS.map(g=>`<section class="grp" id="g-${g[0]}"><h2 class="gh">${g[1]}</h2>${g[2].filter(id=>NB[id]).map(id=>{const n=NB[id];const body=id==='allsigns'?signList(n[2]):subs(n[2]);return`<details class="note" id="n-${id}"${id==='exam'?' open':''}><summary><span class="st">${n[1]}</span><span class="tz">${TEASE[id]||''}</span></summary><div class="nb">${body}<button type="button" class="btn ghost rd" data-rd="${id}"></button></div></details>`}).join('')}</section>`).join('');
+const isRead=id=>!!(ST.n[id]&&ST.n[id].d);
+function markNotes(){document.querySelectorAll('#notes .rd').forEach(b=>{const r=isRead(b.dataset.rd);b.textContent=r?'Mark as not read':'Mark as read';b.classList.toggle('ghost',r);$('n-'+b.dataset.rd).classList.toggle('read',r)});
+ for(const g of GROUPS){const ids=g[2].filter(id=>NB[id]);document.querySelector('#g-'+g[0]+' .gh').textContent=`${g[1]} (${ids.filter(isRead).length} of ${ids.length} read)`}}
+$('notes').addEventListener('click',e=>{const b=e.target.closest('.rd');if(!b)return;const id=b.dataset.rd,d=!isRead(id);ST.n[id]={t:Date.now(),d:d?1:0};save();markNotes();if(d){$('n-'+id).open=false;$('n-'+id).scrollIntoView({block:'center'})}});
+markNotes();
 $('toc').addEventListener('click',e=>{const b=e.target.closest('#openAll');if(b){const open=b.textContent==='Open all';document.querySelectorAll('#notes details').forEach(d=>d.open=open);b.textContent=open?'Close all':'Open all';return}const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
 $('notes').addEventListener('click',e=>{const a=e.target.closest('a[href^="#n-"]');if(!a)return;e.preventDefault();const d=document.querySelector(a.getAttribute('href'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}});
 $('hsign').innerHTML=S(`<rect x="6" y="6" width="88" height="88" rx="10" fill="#fff"/><rect x="13" y="13" width="74" height="74" rx="6" fill="${BLUE}"/>${txt('B',50,73,58,'#fff')}`);
@@ -820,16 +843,19 @@ const scard=k=>{const s=SIGNS[k];return`<div class="scard"><div class="pic">${si
 $('sgrid').innerHTML=SCAT.map(c=>`<details class="note"><summary><span class="st">${c[0]} <span class="cnt">${c[2].length}</span></span><span class="tz">${c[1]}</span></summary><div class="nb"><div class="sgrid">${c[2].filter(k=>SIGNS[k]).map(scard).join('')}</div></div></details>`).join('');
 
 /* ---------- tabs ---------- */
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();window.scrollTo({top:0})}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='progress')renderProg();if(v==='practice')fillTopics();window.scrollTo({top:0})}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='clips'){show('practice');$('topic').value='clip';startPractice('clip');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));return}cancelAnimationFrame(RAF);show(b.dataset.v)});
 
 /* ---------- practice ---------- */
 const TG=[['Mixed',['all','weak']],['Pictures and clips',['clip','junction','sign','hazard']],['Rules',['priority','speed','overtake','parking','motorway','markings','users','weather','rules','vehicle','adas','law']],['Other',['exam']]];
-$('topic').innerHTML=TG.map(g=>`<optgroup label="${g[0]}">${g[1].filter(k=>TOPICS[k]).map(k=>`<option value="${k}">${TOPICS[k]}</option>`).join('')}</optgroup>`).join('');
+const fillTopics=()=>{const cur=$('topic').value;$('topic').innerHTML=TG.map(g=>`<optgroup label="${g[0]}">${g[1].filter(k=>TOPICS[k]).map(k=>`<option value="${k}">${TOPICS[k]}${topLabel(k)}</option>`).join('')}</optgroup>`).join('');if(cur)$('topic').value=cur};
+const topLabel=k=>{if(k==='all')return'';if(k==='weak'){const n=topicStat().bad;return n?` (${n})`:''}const c=topicStat(k);return` (${c.done}/${c.all} done)`};
+fillTopics();
 let P=null;
-function poolFor(t){if(t==='all')return Q.filter(q=>q.t!=='exam');if(t==='weak'){return Q.filter(q=>ST.q[q.id]&&ST.q[q.id].w>0).sort((a,b)=>(ST.q[b.id].w/ST.q[b.id].s)-(ST.q[a.id].w/ST.q[a.id].s))}return Q.filter(q=>q.t===t)}
-function startPractice(t){let pool=poolFor(t);if(!pool.length){$('pbox').hidden=false;$('pbox').innerHTML='<p>No weak spots yet. Do some practice or a mock first.</p>';return}
- pool=t==='weak'?pool.slice(0,20):shuf(pool).slice(0,20);P={items:pool.map(inst),i:0,right:0,done:0};$('pbox').hidden=false;renderP()}
+function poolFor(t){if(t==='all')return Q.filter(q=>q.t!=='exam');if(t==='weak')return Q.filter(q=>stat(q)==='bad');return Q.filter(q=>q.t===t)}
+/* only: 'new' or 'bad' limits the round to those. Otherwise untried questions come first, then wrong ones. */
+function startPractice(t,only){let pool=poolFor(t);if(only)pool=pool.filter(q=>stat(q)===only);$('pbox').hidden=false;if(!pool.length){$('pbox').innerHTML=`<p>${only==='new'?'You\'ve tried every question in this topic.':topicStat().done?'Nothing to redo. You got every question right the last time you answered it.':'No weak spots yet. Do some practice or a mock first.'}</p>`;return}
+ const rank={new:0,bad:1,ok:2};pool=shuf(pool).sort((a,b)=>rank[stat(a)]-rank[stat(b)]).slice(0,20);P={t,only,items:pool.map(inst),i:0,right:0,done:0};renderP()}
 $('startP').onclick=()=>startPractice($('topic').value);
 $('signQuiz').onclick=()=>{show('practice');$('topic').value='sign';startPractice('sign')};
 function qBody(it,locked,mode){const q=it.q;let h=`<p class="qtext">${esc(q.q)}</p>${q.m?'<p class="hint">Choose all that are correct.</p>':''}${pic(q)}`;
@@ -842,8 +868,8 @@ function renderP(){const it=P.items[P.i],locked=it.ans!==null;let h=`<div class=
  $('pbox').innerHTML=h;$('pscore').textContent='';
  mountClip($('pbox'),it);
  if(!locked){if(it.q.m){$('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;it.sel=it.sel||[];it.sel=it.sel.includes(o)?it.sel.filter(x=>x!==o):[...it.sel,o];renderP()});$('mCheck').onclick=()=>{if(it.sel&&it.sel.length)answerP(it.sel.slice().sort())}}else $('pbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerP(+b.dataset.o));const g=$('numGo');if(g){const f=()=>{const v=$('numIn').value.trim();if(v)answerP(v)};g.onclick=f;$('numIn').onkeydown=e=>{if(e.key==='Enter')f()};$('numIn').focus()}}
- else $('pNext').onclick=()=>{if(P.i<P.items.length-1){P.i++;renderP();$('pbox').scrollIntoView({block:'start'})}else{$('pbox').innerHTML=`<h2>${P.right} out of ${P.done}</h2><p>${P.right/P.done>=0.88?'That is exam level for this topic.':'Below exam level (88%). Go back over the notes for this topic and try again.'}</p><button class="btn" id="again">Another round</button>`;$('again').onclick=()=>startPractice($('topic').value)}}}
-function answerP(v){const it=P.items[P.i];it.ans=v;const ok=isRight(it);P.done++;if(ok)P.right++;rec(it.q.id,ok);renderP()}
+ else $('pNext').onclick=()=>{if(P.i<P.items.length-1){P.i++;renderP();$('pbox').scrollIntoView({block:'start'})}else{$('pbox').innerHTML=`<h2>${P.right} out of ${P.done}</h2><p>${P.right/P.done>=0.88?'That is exam level for this topic.':'Below exam level (88%). Go back over the notes for this topic and try again.'}</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="again">Another round</button><button class="btn ghost" id="toProg">See my progress</button></div>`;$('again').onclick=()=>startPractice(P.t,P.only);$('toProg').onclick=()=>show('progress')}}}
+function answerP(v){const it=P.items[P.i];it.ans=v;const ok=isRight(it);P.done++;if(ok)P.right++;rec(it.q.id,ok);fillTopics();renderP()}
 
 /* ---------- mock ---------- */
 let M=null,tick=null;
@@ -863,7 +889,7 @@ function renderM(){const it=M.items[M.i];let h=`<div class="qhead"><span>Questio
  $('mbox').querySelector('.grid50').onclick=e=>{const b=e.target.closest('button');if(b){M.i=+b.dataset.j;renderM()}};
  $('mEnd').onclick=confirmEnd}
 function confirmEnd(){const open=M.items.filter(x=>x.ans===null).length,fl=M.items.filter(x=>x.flag).length;$('mConfirm').innerHTML=`<div class="fb no"><b>Hand in now?</b>${open} unanswered, ${fl} flagged.<div class="nav2"><button class="btn ghost" id="cNo">Keep going</button><button class="btn red" id="cYes">Hand in</button></div></div>`;$('cNo').onclick=()=>{$('mConfirm').innerHTML=''};$('cYes').onclick=finishM}
-function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;for(const it of M.items){const ok=it.ans!==null&&isRight(it);if(ok)r++;rec(it.q.id,ok)}
+function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;for(const it of M.items){const ok=it.ans!==null&&isRight(it);if(ok)r++;if(it.ans!==null)rec(it.q.id,ok)}fillTopics();
  const used=Math.round((30*60*1000-Math.max(0,M.end-Date.now()))/60000);ST.mocks.push({d:new Date().toLocaleDateString('en-GB'),s:r,t:Date.now(),id:Date.now().toString(36)});saveLocal();pushSync();
  const wrong=M.items.filter(it=>!(it.ans!==null&&isRight(it)));
  let h=`<div class="big ${r>=44?'pass':'fail'}">${r}/50</div><h2 style="margin-top:.4em">${r>=44?'Pass':'Fail'}${r>=44&&r<46?', but only just':''}</h2><p>You needed 44. Time used: about ${used} min.</p><div class="nav2" style="justify-content:flex-start"><button class="btn" id="mAgain">New mock</button><button class="btn ghost" id="mWeak">Practise weak spots</button></div>`;
@@ -871,11 +897,19 @@ function finishM(){if(!M||M.done)return;M.done=true;clearInterval(tick);let r=0;
  $('mbox').innerHTML=h;$('mAgain').onclick=()=>$('startM').onclick();$('mWeak').onclick=()=>{show('practice');$('topic').value='weak';startPractice('weak')}}
 
 /* ---------- progress ---------- */
-function renderProg(){const rows=Object.entries(TOPICS).filter(([k])=>!['all','weak'].includes(k)).map(([k,v])=>{const qs=Q.filter(q=>q.t===k);let s=0,w=0;for(const q of qs){const r=ST.q[q.id];if(r){s+=r.s;w+=r.w}}const pct=s?Math.round((s-w)/s*100):null;return`<tr><td>${v}</td><td style="text-align:right">${s}</td><td style="text-align:right;font-weight:800;color:${pct==null?'inherit':pct>=88?'var(--ok)':'var(--bad)'}">${pct==null?'-':pct+'%'}</td></tr>`}).join('');
+const LVL=[['weak','Needs work','Under 70% right'],['near','Nearly there','70 to 87% right'],['good','Good at','88% or more right, which is exam level'],['early','Too early to say','Fewer than 8 questions tried'],['none','Not started','']];
+const NOTE_FOR=k=>k==='junction'?'priority':k==='sign'?'allsigns':NB[k]?k:null;
+const pbar=c=>`<span class="pbar" aria-hidden="true">${['ok','bad','new'].filter(x=>c[x]).map(x=>`<i class="${x}" style="flex:${c[x]}"></i>`).join('')}</span>`;
+function topicRow([k,c],open){const id=NOTE_FOR(k),bad=Q.filter(q=>q.t===k&&stat(q)==='bad');
+ return`<details class="note tp" data-k="${k}"${open?' open':''}><summary><span class="tph"><span class="st">${TOPICS[k]}</span>${c.done?`<b class="${c.lvl}">${c.pct}%</b>`:''}</span>${pbar(c)}<span class="tz">${c.done?`${c.ok} right, ${c.bad} wrong, ${c.new?c.new+' not tried':'all tried'}`:c.all+' questions, none tried'}</span></summary><div class="nb"><div class="nav2" style="justify-content:flex-start;margin:10px 0">${c.new?`<button class="btn" data-go="new">Do untried (${c.new})</button>`:''}${c.bad?`<button class="btn" data-go="bad">Redo wrong (${c.bad})</button>`:''}${!c.new&&!c.bad?'<button class="btn" data-go="">Practise again</button>':''}${id?`<button class="btn ghost" data-note="${id}">Notes${isRead(id)?' (read)':' (not read)'}</button>`:''}</div>${bad.length?`<b>Wrong last time</b><ul>${bad.map(q=>`<li>${esc(q.q)}${q.sign&&SIGNS[q.sign]?' <span style="color:var(--mut)">('+esc(SIGNS[q.sign].en)+')</span>':''}</li>`).join('')}</ul>`:''}</div></details>`}
+function renderProg(){const was=new Set([...document.querySelectorAll('#prog details[open]')].map(d=>d.dataset.k));
+ const ts=Object.keys(TOPICS).filter(k=>!['all','weak'].includes(k)).map(k=>[k,topicStat(k)]),tot=topicStat(),ids=GROUPS.flatMap(g=>g[2]).filter(id=>NB[id]),read=ids.filter(isRead).length;
+ const rows=LVL.map(([l,name,sub])=>{const t=ts.filter(x=>x[1].lvl===l).sort((a,b)=>a[1].pct-b[1].pct);return t.length?`<h3 class="lh">${name} <span class="cnt">${t.length}</span></h3>${sub?`<p class="lsub">${sub}</p>`:''}${t.map(x=>topicRow(x,was.has(x[0]))).join('')}`:''}).join('');
  const mk=ST.mocks.slice(-10).reverse().map(m=>`<tr><td>${esc(m.d)}</td><td style="text-align:right;font-weight:800;color:${m.s>=44?'var(--ok)':'var(--bad)'}">${m.s}/50</td></tr>`).join('');
- const weak=Object.keys(MIX).filter(k=>{let s=0,w=0;for(const q of Q.filter(q=>q.t===k)){const r=ST.q[q.id];if(r){s+=r.s;w+=r.w}}return s<8||(s-w)/s<.88});const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
- $('prog').innerHTML=`<div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at 88% or more and your last three mocks were 46+.':`${weak.length?'Still to get to 88% (with at least 8 answers): '+weak.map(k=>TOPICS[k]).join(', ')+'. ':''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p style="color:var(--mut)">Saved in this browser only. Aim for 88% or more in every topic (that is 44 out of 50).</p><table class="gl"><tr><td>Topic</td><td style="text-align:right">Answered</td><td style="text-align:right">Right</td></tr>${rows}</table><h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
- $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[]};saveLocal();pushSync(true);renderProg()}}}
+ const weak=Object.keys(MIX).filter(k=>topicStat(k).lvl!=='good');const l3=ST.mocks.slice(-3),mOk=l3.length===3&&l3.every(m=>m.s>=46),ready=mOk&&!weak.length;
+ $('prog').innerHTML=`<p class="tot"><b>${tot.done} of ${tot.all}</b> questions tried</p>${pbar(tot)}<p class="keyrow"><span><i class="ok"></i>${tot.ok} right last time</span><span><i class="bad"></i>${tot.bad} wrong last time</span><span><i class="new"></i>${tot.new} not tried</span></p><p style="margin:0 0 16px">Study notes: <b>${read} of ${ids.length}</b> read</p><div class="fb ${ready?'ok':'no'}" style="margin:0 0 16px"><b>${ready?'Ready to book your exam':'Not ready to book yet'}</b>${ready?'Every topic is at exam level and your last three mocks were 46+.':`${weak.length?`${Object.keys(MIX).length-weak.length} of ${Object.keys(MIX).length} exam topics are at exam level. `:''}${mOk?'':'Last three mocks need to be 46 or more ('+(l3.length?l3.map(m=>m.s).join(', '):'none yet')+').'}`}</div><p class="lsub">Tap a topic to see what you got wrong and practise it. Scores use your latest answer to each question.</p>${rows}<h3>Last mocks</h3>${mk?`<table class="gl">${mk}</table>`:'<p>No mocks yet.</p>'}<div class="nav2" style="justify-content:flex-start"><button class="btn ghost" id="reset">Reset progress</button><span id="rs"></span></div>`;
+ $('prog').onclick=e=>{const g=e.target.closest('[data-go]'),n=e.target.closest('[data-note]');if(g){const k=g.closest('details').dataset.k;show('practice');$('topic').value=k;startPractice(k,g.dataset.go||undefined)}else if(n){show('notes');const d=$('n-'+n.dataset.note);d.open=true;d.scrollIntoView()}};
+ $('reset').onclick=()=>{$('rs').innerHTML='Sure? <button class="btn red" id="rsY">Yes, reset</button>';$('rsY').onclick=()=>{ST={q:{},mocks:[],n:{}};saveLocal();pushSync(true);fillTopics();markNotes();renderProg()}}}
 renderGH();pullSync();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncT)pushSync()}else pullSync()});
 addEventListener('online',()=>pullSync());addEventListener('offline',()=>{if(GH)syncStatus(OFFLINE)});
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{const el=$('offMsg');if(el)el.textContent='Works offline. The whole app is saved on this device, so you can practise with no internet.'}).catch(()=>{});
